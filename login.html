@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#070708">
+  <title>Ingresar — SKY CLUB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="lights"><div class="light cyan"></div><div class="light pink"></div></div>
+
+  <nav class="top-nav">
+    <a href="index.html" class="nav-logo"><span class="dot-logo"><img src="img/sky2.png" alt="SKY 2"></span> SKY <span class="neon">CLUB</span></a>
+    <a href="index.html" class="btn btn-exit" style="height:32px"><i class="fa-solid fa-arrow-left"></i> Inicio</a>
+  </nav>
+
+  <main class="login-wrap">
+    <div class="login-card">
+      <div class="login-head">
+        <div class="login-badge"><i class="fa-solid fa-user"></i> <span id="loginBadgeText">Acceso</span></div>
+        <h1 class="login-title" id="loginTitle">Bienvenido</h1>
+        <p class="login-sub" id="loginSub">Ingresa tus credenciales para continuar</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)" novalidate>
+        <div class="field">
+          <label for="loginUser">Usuario</label>
+          <div class="input-wrap"><i class="fa-regular fa-user"></i><input class="input" id="loginUser" name="username" placeholder="Ej: Erick" autocomplete="username" required maxlength="30"></div>
+        </div>
+        <div class="field">
+          <label for="loginPass">Contraseña</label>
+          <div class="input-wrap"><i class="fa-solid fa-lock"></i><input class="input" id="loginPass" name="password" type="password" placeholder="••••" autocomplete="current-password" required maxlength="50"></div>
+        </div>
+
+        <div class="error" id="loginError"><i class="fa-solid fa-circle-exclamation"></i> <span id="loginErrorText">Credenciales incorrectas</span></div>
+
+        <button class="btn-primary" type="submit">INGRESAR <i class="fa-solid fa-arrow-right" style="margin-left:6px"></i></button>
+        <a href="index.html" class="btn-ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none"><i class="fa-solid fa-arrow-left" style="margin-right:6px"></i> VOLVER AL INICIO</a>
+      </form>
+
+
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/firebase-sync.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", ()=>{ initStorage(); initLoginPage(); });
+  </script>
+</body>
+</html>

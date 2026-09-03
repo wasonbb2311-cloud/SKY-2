@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#101012">
+  <title>Mi Lista — SKY CLUB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body style="overflow:hidden">
+  <nav class="top-nav" style="position:relative">
+    <a href="index.html" class="nav-logo"><span class="dot-logo"><img src="img/sky2.png" alt="SKY 2"></span> SKY <span class="neon">CLUB</span></a>
+    <div style="display:flex;gap:8px">
+      <a href="index.html" class="btn btn-exit" style="height:32px"><i class="fa-solid fa-house"></i> Inicio</a>
+      <button class="btn btn-exit" onclick="logout()" style="height:32px"><i class="fa-solid fa-right-from-bracket"></i> Salir</button>
+    </div>
+  </nav>
+
+  <div class="rrpp-layout">
+    <div class="rrpp-header">
+      <div class="avatar" id="rrppAvatar" onclick="openAvatarModal()" title="Cambiar foto"></div>
+      <div class="rrpp-header-info">
+        <div class="rrpp-header-name" id="rrppName">RRPP</div>
+        <div class="rrpp-header-sub"><span style="width:8px;height:8px;background:var(--green);border-radius:50%;display:inline-block"></span> en línea • lista activa</div>
+      </div>
+      <div class="badge" id="rrppIngresoBadge" style="background:rgba(204,255,0,0.10);border-color:rgba(204,255,0,0.22);color:var(--primary)"><i class="fa-solid fa-check" style="font-size:10px"></i> <span id="rrppIngresoCount">0</span></div>
+      <span style="font-size:11px;color:var(--muted);letter-spacing:0.08em;display:none" class="hide-mobile">SKY CLUB</span>
+    </div>
+
+    <div class="messages-area" id="messagesArea">
+      <div class="block-banner" id="blockBanner"><i class="fa-solid fa-ban"></i> El administrador ha cerrado las listas. No puedes enviar nombres.</div>
+      <div id="bubbles"></div>
+    </div>
+
+    <div class="input-bar">
+      <textarea id="rrppInput" placeholder="Escribir" rows="1" maxlength="600" autocomplete="off"></textarea>
+      <button class="btn-send" id="sendBtn" onclick="sendRRPP()" onmousedown="event.preventDefault()" aria-label="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <!-- Modal Avatar — Solo archivo -->
+  <div class="modal-overlay" id="modalAvatar">
+    <div class="modal">
+      <h2 class="modal-title">Cambiar foto de perfil</h2>
+      <div style="display:flex;justify-content:center;margin:20px 0 18px">
+        <div id="avatarPreview" class="avatar" style="width:168px;height:168px;font-size:44px;border:2px solid rgba(204,255,0,0.32);box-shadow:0 0 24px rgba(204,255,0,0.18);border-radius:20px"></div>
+      </div>
+      <label for="avatarFile" style="display:block;margin-top:16px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px">Seleccionar archivo</label>
+      <input type="file" id="avatarFile" accept="image/*" class="file-input" style="margin-top:0">
+      <div class="error" id="avatarError"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('modalAvatar')" style="background:transparent;height:34px;padding:0 14px;font-size:12px">Cancelar</button>
+        <button class="btn" onclick="saveAvatar()" style="background:var(--cyan);color:#001417;border-color:var(--cyan);height:34px;padding:0 14px;font-size:12px">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Eliminar -->
+  <div class="modal-overlay" id="modalDelete">
+    <div class="modal" style="max-width:360px">
+      <h2 class="modal-title">¿Eliminar invitado?</h2>
+      <p class="modal-desc" id="deleteDesc">Se eliminará de la lista.</p>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('modalDelete')" style="background:transparent">Cancelar</button>
+        <button class="btn" id="deleteBtn" style="background:var(--red);color:white;border-color:var(--red)">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/firebase-sync.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/rrpp.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", ()=>{
+      initStorage();
+      initRRPP();
+    });
+  </script>
+</body>
+</html>

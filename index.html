@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SKY CLUB — Sistema profesional de control de listas de invitados para discotecas. Gestión RRPP y Administración en tiempo real.">
+  <meta name="theme-color" content="#070708">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <title>SKY CLUB — Control de Listas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="lights"><div class="light cyan"></div><div class="light pink"></div><div class="light yellow"></div></div>
+
+  <nav class="top-nav">
+    <a href="index.html" class="nav-logo"><span class="dot-logo"><img src="img/sky2.png" alt="SKY 2"></span> SKY <span class="neon">CLUB</span></a>
+    <div class="nav-links">
+      <span style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px"><span class="dot"></span> Sistema activo</span>
+    </div>
+  </nav>
+
+  <main class="home">
+    <div class="logo-wrap">
+      <div class="logo-icon"><img src="img/sky2.png" alt="SKY 2"></div>
+      <h1 class="logo"><span>SKY</span> <span class="neon">CLUB</span></h1>
+      <p class="subtitle">Sistema de Control de Listas</p>
+    </div>
+
+    <div class="home-actions">
+      <a href="login.html?role=rrpp" onclick="sessionStorage.setItem('login_role','rrpp')" class="btn-home"><i class="fa-solid fa-users"></i> RRPP</a>
+      <a href="login.html?role=admin" onclick="sessionStorage.setItem('login_role','admin')" class="btn-home pink"><i class="fa-solid fa-shield-halved"></i> ADMINISTRADOR</a>
+    </div>
+
+    <div class="home-social">
+      <a href="https://www.facebook.com/share/14prLyJyzGi/?mibextid=wwXIfr" target="_blank" rel="noopener" class="social-link fb" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+      <a href="https://wa.me/59175145558" target="_blank" rel="noopener" class="social-link wa" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+      <a href="https://www.instagram.com/sky2_tarija?igsi=aTkwbXA2Z2l1bzNz" target="_blank" rel="noopener" class="social-link ig" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+    </div>
+  </main>
+
+  <!-- Firebase (multi-dispositivo) — si no configurado, funciona offline -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/firebase-sync.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
