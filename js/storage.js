@@ -6,7 +6,8 @@ const DEFAULT_USERS = [
 const LS_KEYS = {
   USERS:  "disco_users",
   LISTS:  "disco_lists",
-  STATUS: "disco_status"
+  STATUS: "disco_status",
+  LASTMOD: "disco_lastModified"
 };
 
 // Sanitiza texto para evitar XSS al renderizar
@@ -61,6 +62,20 @@ function saveStatus(s){
     if(typeof cloudSaveStatus==="function") cloudSaveStatus(s);
   }catch(e){ console.error(e); }
 }
+function getLastModified(){
+  try{ const v=localStorage.getItem(LS_KEYS.LASTMOD); return v? JSON.parse(v) : {} }catch{return {}}
+}
+function saveLastModified(m){
+  try{
+    localStorage.setItem(LS_KEYS.LASTMOD, JSON.stringify(m));
+    dispatchUpdate();
+    if(typeof cloudSaveLastModified==="function") cloudSaveLastModified(m);
+  }catch(e){ console.error(e); }
+}
+function touchLastModified(username){
+  if(!username) return;
+  const m=getLastModified(); m[username]=Date.now(); saveLastModified(m);
+}
 function dispatchUpdate(){
   window.dispatchEvent(new CustomEvent("disco:update"));
 }
@@ -111,6 +126,9 @@ function initStorage(){
   } else {
     try{ JSON.parse(rawStatus); }catch{ saveStatus({ state:"start" }); }
   }
+  if(localStorage.getItem(LS_KEYS.LASTMOD)===null){
+    saveLastModified({});
+  }
 
   // Migración: forzar contraseña de Erick a 231174xD en todo lo relacionado
   try{
@@ -147,4 +165,24 @@ function showToast(msg){
   t.classList.add("show");
   clearTimeout(t._tm);
   t._tm=setTimeout(()=>t.classList.remove("show"), 2400);
+}
+function showCenterFX({icon, title, sub, bg, color, border}){
+  let fx=document.getElementById("_centerfx");
+  if(!fx){
+    fx=document.createElement("div");
+    fx.id="_centerfx"; fx.className="center-fx";
+    fx.innerHTML='<div class="center-fx-card"><div class="center-fx-icon"></div><div class="center-fx-title"></div><div class="center-fx-sub"></div></div>';
+    document.body.appendChild(fx);
+  }
+  const card=fx.querySelector(".center-fx-card");
+  const ic=fx.querySelector(".center-fx-icon");
+  const ti=fx.querySelector(".center-fx-title");
+  const su=fx.querySelector(".center-fx-sub");
+  ic.innerHTML=icon||""; ic.style.background=bg||"rgba(204,255,0,0.12)"; ic.style.color=color||"var(--primary)"; ic.style.border="1px solid "+(border||"rgba(204,255,0,0.22)");
+  ti.textContent=title||""; su.textContent=sub||"";
+  // re-trigger animation
+  card.style.animation="none"; void card.offsetWidth; card.style.animation="";
+  fx.classList.add("show");
+  clearTimeout(fx._tm);
+  fx._tm=setTimeout(()=> fx.classList.remove("show"), 2200);
 }

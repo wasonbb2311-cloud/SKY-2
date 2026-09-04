@@ -60,12 +60,12 @@ function toggleStatus(){
   const s=getStatus();
   const ns=s.state==="start" ? "stop" : "start";
   saveStatus({state:ns});
-  showToast(ns==="start" ? "Listas abiertas (START)" : "Listas cerradas (STOP)");
 }
 
 function renderGrid(){
   const lists=getLists()||{};
-  const users=getUsers().filter(u=>u.role==="rrpp");
+  const lastMod=getLastModified()||{};
+  const users=getUsers().filter(u=>u.role==="rrpp").sort((a,b)=> (lastMod[b.username]||0) - (lastMod[a.username]||0) || a.username.localeCompare(b.username));
   const grid=document.getElementById("adminGrid");
   if(!grid) return;
   if(users.length===0){
@@ -188,7 +188,6 @@ function setGuestStatus(rrpp, id, status, btnEl){
     }
   }
 
-  // Guarda y sincroniza a la nube (Firestore) + actualiza snapshot
   try{
     const json=JSON.stringify(lists);
     localStorage.setItem(LS_KEYS.LISTS, json);
@@ -380,7 +379,7 @@ function closeSheet(){ document.getElementById("sheetList").classList.remove("sh
     attachHandleClose("sheetUsers", ()=> document.getElementById("sheetUsers").classList.remove("show"));
   });
 })();
-function deleteUser(username){
+function   deleteUser(username){
   let users=getUsers()||[];
   const target=users.find(u=>u.username===username);
   if(!target) return;
@@ -393,11 +392,12 @@ function deleteUser(username){
       saveLists(lists);
       _adminLastL = JSON.stringify(lists);
     }
+    const m=getLastModified(); if(m[username]){ delete m[username]; saveLastModified(m); }
   }
   renderUserListManage();
   renderGrid();
   handleSearch();
-  showToast(`Usuario ${username} eliminado`);
+  showCenterFX({icon:'<i class="fa-solid fa-user-xmark"></i>', title:'Usuario eliminado', sub:`${username} — borrado`, bg:'rgba(255,43,58,0.12)', color:'#ff8a8a', border:'rgba(255,43,58,0.28)'});
   // Si el usuario eliminado estaba logueado como RRPP en otra pestaña, esa pestaña quedará sin sesión en su próximo refresh (requireRole lo redirige)
 }
 function createUser(e){
@@ -415,12 +415,13 @@ function createUser(e){
   if(role==="rrpp"){
     const lists=getLists(); lists[username]=[]; saveLists(lists);
     _adminLastL = JSON.stringify(lists);
+    touchLastModified(username);
   }
   document.getElementById("newUser").value="";
   document.getElementById("newPass").value="";
   renderUserListManage();
   renderGrid();
-  showToast(`Usuario ${username} creado como ${role.toUpperCase()}`);
+  showCenterFX({icon:'<i class="fa-solid fa-user-plus"></i>', title:'Usuario creado', sub:`${username} — ${role.toUpperCase()}`, bg:'rgba(204,255,0,0.14)', color:'var(--primary)', border:'rgba(204,255,0,0.28)'});
 }
 
 function confirmReset(){

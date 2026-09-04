@@ -4,6 +4,8 @@
 
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
+  --vv-height:100dvh;
+  --vv-height-fallback:100dvh;
   --bg:#050A05;
   --bg2:#0a1410;
   --card:#101a12;
@@ -86,9 +88,10 @@ body::after{
 .dot{width:6px;height:6px;border-radius:50%;background:var(--primary);box-shadow:0 0 10px var(--primary);display:inline-block}
 
 /* LOGIN */
-.login-wrap{ min-height:calc(100vh - 60px); display:flex; align-items:center; justify-content:center; padding:24px; animation:fadeIn 0.4s }
-.login-card{width:100%;max-width:420px;background:rgba(16,26,18,0.96);backdrop-filter:blur(20px);border:1px solid rgba(204,255,0,0.12);border-radius:24px;padding:36px 32px;box-shadow:0 20px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);animation:scaleUp 0.5s ease;position:relative}
-.login-card::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:68%;height:1px;background:linear-gradient(90deg, transparent, rgba(204,255,0,0.45), transparent)}
+.login-wrap{ min-height:calc(100vh - 60px); display:flex; align-items:center; justify-content:center; padding:24px; position:relative }
+.login-wrap::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(600px 400px at 20% 15%, rgba(204,255,0,0.06), transparent 60%), radial-gradient(500px 360px at 85% 85%, rgba(191,0,255,0.05), transparent 60%);filter:blur(1px);opacity:0.7}
+.login-card{width:100%;max-width:420px;background:linear-gradient(180deg, rgba(16,26,18,0.99), rgba(10,20,16,0.97));backdrop-filter:blur(28px);border:1px solid rgba(204,255,0,0.16);border-radius:28px;padding:32px 28px 28px;box-shadow:0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(204,255,0,0.05), inset 0 1px 0 rgba(255,255,255,0.07);position:relative;overflow:hidden}
+.login-card::before{content:none}
 .login-head{ text-align:center; margin-bottom:28px}
 .login-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(204,255,0,0.08);border:1px solid rgba(204,255,0,0.18);color:var(--primary);font-size:10px;letter-spacing:0.13em;font-weight:700;text-transform:uppercase}
 .login-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;margin-top:14px;letter-spacing:-0.02em;color:var(--text)}
@@ -156,14 +159,14 @@ body::after{
 .avatar{width:56px;height:56px;border-radius:50%;background:#0a1410;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--primary);overflow:hidden;flex-shrink:0;border:1px solid rgba(204,255,0,0.14);cursor:zoom-in}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .rrpp-info{flex:1;min-width:0}
-.rrpp-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.rrpp-name{font-weight:700;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
 .rrpp-count{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);font-weight:700}
 .badge{padding:6px 10px;border-radius:999px;background:rgba(204,255,0,0.1);border:1px solid rgba(204,255,0,0.22);color:var(--primary);font-size:11px;font-weight:700}
 .rrpp-body{padding:8px 12px 14px;max-height:none;overflow:hidden}
-.guest-row{display:flex;align-items:center;gap:8px;padding:8px 8px;border-radius:10px;transition:background 0.15s}
+.guest-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;transition:background 0.15s}
 .guest-row:hover{background:rgba(204,255,0,0.04)}
 .guest-num{width:26px;height:26px;border-radius:8px;background:#050A05;border:1px solid #1e2e1e;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted);flex-shrink:0}
-.guest-name{flex:1;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);letter-spacing:0.01em}
+.guest-name{flex:1;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);letter-spacing:0.01em}
 .guest-status{display:flex;gap:4px}
 .status-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;border:1px solid transparent}
 .status-dot.ingreso{background:rgba(204,255,0,0.14);border-color:rgba(204,255,0,0.3);color:var(--primary)}
@@ -171,7 +174,7 @@ body::after{
 .empty{padding:24px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed rgba(30,46,30,0.6);border-radius:12px;margin:8px;background:rgba(16,26,18,0.4)}
 
 /* RRPP CHAT */
-.rrpp-layout{width:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column;height:calc(100vh - 60px);height:calc(100dvh - 60px);background:var(--bg2);border-left:1px solid #1e2e1e;border-right:1px solid #1e2e1e;position:relative;overflow:hidden}
+.rrpp-layout{width:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column;height:calc(100dvh - 60px);background:var(--bg2);border-left:1px solid #1e2e1e;border-right:1px solid #1e2e1e;position:relative;overflow:hidden}
 .rrpp-header{height:64px;display:flex;align-items:center;gap:8px;padding:0 8px 0 2px;background:#050A05;border-bottom:1px solid #0f1e0f;position:relative;z-index:10;opacity:0.96}
 .back-arrow{width:32px;height:44px;border-radius:999px;background:rgba(16,26,18,0.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(204,255,0,0.18);display:flex;align-items:center;justify-content:center;color:white;font-size:14px;font-weight:700;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.25), inset 0 1px 0 rgba(191,0,255,0.08);transition:all 0.22s cubic-bezier(0.16,1,0.3,1)}
 .rrpp-header .avatar{width:60px;height:60px;cursor:pointer;position:relative;border:2px solid rgba(204,255,0,0.32);box-shadow:0 0 12px rgba(204,255,0,0.12);margin:0}
@@ -240,8 +243,8 @@ body::after{
 
 /* SHEET */
 .sheet-overlay{align-items:flex-end;padding:0}
-.sheet{width:100%;max-width:560px;max-height:85vh;background:var(--card);border:1px solid #1e2e1e;border-bottom:none;border-radius:18px 18px 0 0;box-shadow:0 -16px 48px rgba(0,0,0,0.6);animation:sheetUp 0.32s cubic-bezier(0.16,1,0.3,1);display:flex;flex-direction:column;overflow:hidden}
-@media (max-width:640px){ .sheet{max-height:65vh} }
+.sheet{width:100%;max-width:560px;max-height:50vh;background:var(--card);border:1px solid #1e2e1e;border-bottom:none;border-radius:18px 18px 0 0;box-shadow:0 -16px 48px rgba(0,0,0,0.6);animation:sheetUp 0.32s cubic-bezier(0.16,1,0.3,1);display:flex;flex-direction:column;overflow:hidden}
+@media (max-width:640px){ .sheet{max-height:50vh} }
 .sheet-handle{width:36px;height:5px;border-radius:999px;background:rgba(255,255,255,0.22);margin:8px auto 6px;touch-action:none;cursor:grab;pointer-events:auto}
 .sheet{overscroll-behavior:contain;touch-action:pan-y;will-change:scroll-position}
 .sheet-overlay{overscroll-behavior:contain}
@@ -257,16 +260,23 @@ body::after{
 /* TOAST */
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#101a12;color:white;padding:10px 16px;border-radius:999px;border:1px solid #1e2e1e;font-size:13px;font-weight:600;z-index:99;box-shadow:0 12px 32px rgba(0,0,0,0.45);display:none}
 .toast.show{display:block;animation:fadeIn 0.3s}
+/* CENTER FX */
+.center-fx{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:80;pointer-events:none}
+.center-fx.show{display:flex}
+.center-fx-card{background:linear-gradient(135deg, #131e14, #0f1a12);border:1px solid rgba(204,255,0,0.18);border-radius:20px;padding:22px 20px;box-shadow:0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(204,255,0,0.04);text-align:center;min-width:280px;max-width:90vw;animation:centerPop 0.38s cubic-bezier(0.16,1,0.3,1)}
+.center-fx-icon{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:22px}
+.center-fx-title{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:white;letter-spacing:-0.02em}
+.center-fx-sub{font-size:12px;color:var(--muted);margin-top:4px}
+@keyframes centerPop{0%{transform:scale(0.92) translateY(8px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
 
 @media (max-width:640px){
-  /* RRPP: viewport dinámico — solo mensajes se achica, header+input fijos */
-  body:has(.rrpp-layout), html:has(.rrpp-layout){height:100dvh;overflow:hidden}
-  body:has(.rrpp-layout){display:flex;flex-direction:column;height:100dvh;overflow:hidden}
-  body:has(.rrpp-layout) .top-nav{position:fixed;top:0;left:0;right:0;z-index:30;flex-shrink:0}
-  .rrpp-layout{flex:1;min-height:0;height:auto !important;display:flex;flex-direction:column;overflow:hidden}
-  .rrpp-header{flex-shrink:0}
-  .messages-area{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-  .input-bar{flex-shrink:0}
+  html:has(.rrpp-layout), body:has(.rrpp-layout){height:var(--vv-height, 100dvh);min-height:var(--vv-height, 100dvh);overflow:hidden;overscroll-behavior:none}
+  body:has(.rrpp-layout){position:fixed;inset:0;display:flex;flex-direction:column;height:var(--vv-height, 100dvh);overflow:hidden}
+  body:has(.rrpp-layout) .top-nav{flex-shrink:0;position:relative;z-index:30}
+  .rrpp-layout{flex:1;min-height:0;height:auto !important;display:flex;flex-direction:column;overflow:hidden;min-height:0;position:relative}
+  .rrpp-header{flex-shrink:0;position:relative;z-index:20}
+  .messages-area{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+  .input-bar{flex-shrink:0;position:relative;z-index:20;transform:translateZ(0);will-change:transform;transition:transform 0.28s cubic-bezier(0.25,0.46,0.45,0.94)}
   .home{padding:24px 16px;min-height:calc(100dvh - 60px)}
   .home-actions{flex-direction:column;align-items:stretch}
   .btn-home{width:228px;max-width:100%;height:64px;font-size:16px;align-self:center}
@@ -283,6 +293,7 @@ body::after{
   .admin-actions{gap:8px;width:100%}
   .admin-actions .btn{flex:1;justify-content:center;height:42px}
   .search-input{height:48px;font-size:16px}
+  .input, .input.plain, .select{font-size:16px}
   .lists-grid{grid-template-columns:1fr;gap:12px;justify-items:center}
   .rrpp-card{max-width:340px;width:92%}
   .rrpp-card-head{padding:12px}

@@ -74,23 +74,39 @@ function setupRealtimeListeners(){
       }
     }
   });
+
+  // LASTMOD
+  db.doc("disco/lastModified").onSnapshot(snap=>{
+    if(!snap.exists) return;
+    const data=snap.data();
+    if(data && typeof data==="object"){
+      const remote=JSON.stringify(data);
+      const local=localStorage.getItem(LS_KEYS.LASTMOD);
+      if(local!==remote){
+        localStorage.setItem(LS_KEYS.LASTMOD, remote);
+        window.dispatchEvent(new CustomEvent("disco:update"));
+      }
+    }
+  });
 }
 
 function pushLocalToCloudIfNeeded(){
-  // Espera a que listeners se conecten, luego verifica
   setTimeout(async()=>{
     try{
-      const [uSnap,lSnap,sSnap]=await Promise.all([
+      const [uSnap,lSnap,sSnap,mSnap]=await Promise.all([
         db.doc("disco/users").get(),
         db.doc("disco/lists").get(),
-        db.doc("disco/status").get()
+        db.doc("disco/status").get(),
+        db.doc("disco/lastModified").get()
       ]);
       const localUsers=localStorage.getItem(LS_KEYS.USERS);
       const localLists=localStorage.getItem(LS_KEYS.LISTS);
       const localStatus=localStorage.getItem(LS_KEYS.STATUS);
+      const localMod=localStorage.getItem(LS_KEYS.LASTMOD);
       if(!uSnap.exists && localUsers) await db.doc("disco/users").set({users: JSON.parse(localUsers)});
       if(!lSnap.exists && localLists) await db.doc("disco/lists").set({lists: JSON.parse(localLists)});
       if(!sSnap.exists && localStatus) await db.doc("disco/status").set(JSON.parse(localStatus));
+      if(!mSnap.exists && localMod) await db.doc("disco/lastModified").set(JSON.parse(localMod));
       console.log("[Firebase] Push inicial completado");
     }catch(e){ console.warn("pushLocal", e); }
   }, 1200);
@@ -108,4 +124,8 @@ function cloudSaveLists(lists){
 function cloudSaveStatus(status){
   if(!firestoreEnabled || !db) return;
   db.doc("disco/status").set(status).catch(e=>console.error("cloud status", e));
+}
+function cloudSaveLastModified(m){
+  if(!firestoreEnabled || !db) return;
+  db.doc("disco/lastModified").set(m).catch(e=>console.error("cloud lastMod", e));
 }

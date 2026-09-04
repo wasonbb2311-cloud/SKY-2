@@ -60,9 +60,18 @@ function initLoginPage(){
   const badge=document.getElementById("loginBadgeText");
   const title=document.getElementById("loginTitle");
   const sub=document.getElementById("loginSub");
+  const icon=document.getElementById("loginIcon");
+  const iconWrap=document.getElementById("loginIconWrap");
   if(badge){
-    if(role==="admin"){ badge.textContent="Administrador"; title.textContent="Acceso Admin"; sub.textContent="Panel de control de listas"; }
-    else { badge.textContent="RRPP"; title.textContent="Acceso RRPP"; sub.textContent="Tu chat de invitados"; }
+    if(role==="admin"){
+      badge.textContent="Administrador"; title.textContent="Acceso Admin"; sub.textContent="Panel de control de listas";
+      if(icon){ icon.className="fa-solid fa-crown"; icon.style.fontSize="26px"; }
+      if(iconWrap) iconWrap.style.borderColor="rgba(191,0,255,0.22)";
+    } else {
+      badge.textContent="RRPP"; title.textContent="Acceso RRPP"; sub.textContent="Tu chat de invitados";
+      if(icon){ icon.className="fa-solid fa-users"; icon.style.fontSize="28px"; }
+      if(iconWrap) iconWrap.style.borderColor="rgba(191,0,255,0.22)";
+    }
   }
   // si ya hay sesión y coincide con el rol pedido, redirigir; si no, dejar elegir
   const s=getSession();

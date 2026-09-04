@@ -44,6 +44,55 @@ function initRRPP(){
     if(curL!==lastL || curS!==lastS || curU!==lastU){ lastL=curL; lastS=curS; lastU=curU; refreshRRPP(); }
   }, 800);
 
+  if(window.visualViewport){
+    const vv=window.visualViewport;
+    let lastVH=vv.height;
+    let rafId=null;
+    const adjust=()=>{
+      if(window.innerWidth>640){
+        document.body.style.height=""; document.documentElement.style.height="";
+        const m=document.getElementById("messagesArea"); if(m){ m.style.height=""; m.style.maxHeight=""; }
+        return;
+      }
+      const vh=vv.height;
+      if(Math.abs(vh - lastVH)<2 && document.body.style.height===vh+"px") return;
+      lastVH=vh;
+      document.body.style.height=vh+"px"; document.documentElement.style.height=vh+"px";
+      if(vv.offsetTop) document.body.style.top=vv.offsetTop+"px"; else document.body.style.top="";
+      requestAnimationFrame(()=> requestAnimationFrame(()=>{
+        const topH=document.querySelector(".top-nav")?.offsetHeight||0;
+        const header=document.querySelector(".rrpp-header");
+        const inputBar=document.querySelector(".input-bar");
+        const messages=document.getElementById("messagesArea");
+        if(messages && header && inputBar){
+          const msgH=Math.max(60, vh - topH - header.offsetHeight - inputBar.offsetHeight);
+          messages.style.height=msgH+"px"; messages.style.maxHeight=msgH+"px";
+          messages.scrollTop=messages.scrollHeight;
+        }
+      }));
+    };
+    const debouncedAdjust=()=>{ cancelAnimationFrame(rafId); rafId=requestAnimationFrame(()=> requestAnimationFrame(adjust)); };
+    const waitKeyboard=()=>{
+      let tries=0; const startH=vv.height;
+      const poll=setInterval(()=>{
+        tries++;
+        if(vv.height!==startH){ debouncedAdjust(); clearInterval(poll); }
+        if(tries>=6){ clearInterval(poll); debouncedAdjust(); }
+      },50);
+    };
+    adjust();
+    vv.addEventListener("resize", debouncedAdjust);
+    vv.addEventListener("scroll", debouncedAdjust);
+    window.addEventListener("load", ()=>{ lastVH=vv.height; adjust(); });
+    const inp=document.getElementById("rrppInput");
+    if(inp){
+      inp.addEventListener("focus", ()=>{ waitKeyboard(); setTimeout(debouncedAdjust,300); setTimeout(()=>{ const m=document.getElementById("messagesArea"); if(m) m.scrollTop=m.scrollHeight; },320); });
+      inp.addEventListener("blur", ()=> setTimeout(debouncedAdjust,80));
+    }
+  }
+  const messages=document.getElementById("messagesArea");
+  if(messages) requestAnimationFrame(()=>{ messages.scrollTop=messages.scrollHeight; });
+
   document.querySelectorAll(".modal-overlay").forEach(el=>{
     el.addEventListener("click", e=>{ if(e.target===el) el.classList.remove("show"); });
   });
@@ -159,8 +208,8 @@ function sendRRPP(){
     lists[currentRRPP.username].push({ id: Date.now()+Math.random(), name, status:"none", timestamp: time });
   });
   saveLists(lists);
+  touchLastModified(currentRRPP.username);
   input.value=""; autoResize(input);
-  // Mantener teclado arriba para seguir escribiendo
   setTimeout(()=> input.focus(), 0);
 }
 
@@ -169,6 +218,7 @@ function deleteDirect(id){
   const lists=getLists();
   lists[currentRRPP.username]=lists[currentRRPP.username].filter(g=> String(g.id)!==String(id));
   saveLists(lists);
+  touchLastModified(currentRRPP.username);
   showToast("Invitado eliminado");
 }
 function attachSwipeToBubbles(){
@@ -274,12 +324,12 @@ function saveAvatar(){
       const idx=users.findIndex(u=>u.username===currentRRPP.username);
       if(idx!==-1){
         users[idx].profilePic=pic;
-        saveUsers(users); // puede lanzar quota error
+        saveUsers(users);
         currentRRPP.profilePic=pic;
         setSession(currentRRPP);
+        touchLastModified(currentRRPP.username);
       }
       closeModal("modalAvatar");
-      // fuerza re-render inmediato
       document.getElementById("rrppAvatar").innerHTML=avatarHTML(currentRRPP,42);
       showToast("Foto actualizada");
     }catch{
