@@ -122,17 +122,16 @@ function renderBubbles(){
     let bubbleClass="bubble", statusIcon="";
     if(g.status==="ingreso"){ bubbleClass+=" ingreso"; statusIcon='<span style="color:var(--green);font-size:12px"><i class="fa-solid fa-circle-check"></i> ingresó</span>'; }
     else if(g.status==="salio"){ bubbleClass+=" salio"; statusIcon='<span style="color:#ff6b6b;font-size:12px"><i class="fa-solid fa-circle-xmark"></i> salió</span>'; }
-    const clickAttr = isLocked ? '' : `onclick="askDelete('${g.id}')"`;
-    const cursorStyle = isLocked ? 'cursor:default;opacity:0.85' : 'cursor:pointer';
-    const delBtn = isLocked ? '' : `<div class="bubble-actions"><button class="btn-del" onclick="event.stopPropagation(); askDelete('${g.id}')"><i class="fa-solid fa-trash"></i> Eliminar</button></div>`;
-    return `<div class="bubble-wrap">
-      <div class="${bubbleClass}" ${clickAttr} style="${cursorStyle}">
+    const swipeDel = isLocked ? '' : `<div class="swipe-delete" onclick="deleteDirect('${g.id}')"><i class="fa-solid fa-trash"></i> Eliminar</div>`;
+    return `<div class="bubble-wrap" data-swipe-id="${g.id}">
+      <div class="${bubbleClass}" data-bubble-id="${g.id}" style="${isLocked?'cursor:default;opacity:0.85':''}">
         <div class="bubble-top"><div class="bubble-num">${idx+1}</div><div class="bubble-name">${escapeHtml(formatDisplayName(g.name))}</div></div>
         <div class="bubble-meta"><span class="bubble-time">${escapeHtml(g.timestamp||"")}</span>${statusIcon}</div>
-        ${delBtn}
       </div>
+      ${swipeDel}
     </div>`;
   }).join("");
+  if(!isLocked) attachSwipeToBubbles();
   const area=document.getElementById("messagesArea");
   if(area) setTimeout(()=> area.scrollTop=area.scrollHeight, 50);
 }
@@ -165,27 +164,62 @@ function sendRRPP(){
   setTimeout(()=> input.focus(), 0);
 }
 
-function askDelete(id){
-  // Bloqueado cuando el admin cierra listas
-  if(getStatus().state==="stop"){
-    showToast("Listas cerradas: no puedes eliminar");
-    return;
-  }
-  const lists=getLists(); const arr=lists[currentRRPP.username]||[];
-  const item=arr.find(g=> String(g.id)===String(id));
-  if(!item) return;
-  pendingDeleteId=id;
-  document.getElementById("deleteDesc").textContent=`¿Eliminar "${item.name}" de tu lista?`;
-  document.getElementById("modalDelete").classList.add("show");
-  document.getElementById("deleteBtn").onclick=()=>{
-    if(getStatus().state==="stop"){ closeModal("modalDelete"); showToast("Listas cerradas: no puedes eliminar"); return; }
-    const lists2=getLists();
-    lists2[currentRRPP.username]=lists2[currentRRPP.username].filter(g=> String(g.id)!==String(pendingDeleteId));
-    saveLists(lists2);
-    closeModal("modalDelete");
-    showToast("Invitado eliminado");
-  };
+function deleteDirect(id){
+  if(getStatus().state==="stop"){ showToast("Listas cerradas: no puedes eliminar"); return; }
+  const lists=getLists();
+  lists[currentRRPP.username]=lists[currentRRPP.username].filter(g=> String(g.id)!==String(id));
+  saveLists(lists);
+  showToast("Invitado eliminado");
 }
+function attachSwipeToBubbles(){
+  document.querySelectorAll(".bubble-wrap[data-swipe-id]").forEach(wrap=>{
+    const bubble=wrap.querySelector(".bubble");
+    if(!bubble || bubble._swipeBound) return;
+    bubble._swipeBound=true;
+    let startX=0, curX=0, dragging=false;
+    const start=(x)=>{ startX=x; curX=0; dragging=true; bubble.style.transition="none"; wrap.querySelector(".swipe-delete").style.transition="none"; };
+    const move=(x)=>{
+      if(!dragging) return;
+      curX=x-startX;
+      if(curX<0) curX=0;
+      const delW=wrap.querySelector(".swipe-delete").offsetWidth || 160;
+      if(curX>delW) curX=delW;
+      bubble.style.transform=`translateX(${curX}px)`;
+      wrap.querySelector(".swipe-delete").style.transform=`translateX(${-delW+curX}px)`;
+    };
+    const end=()=>{
+      if(!dragging) return;
+      dragging=false;
+      const delW=wrap.querySelector(".swipe-delete").offsetWidth || 160;
+      bubble.style.transition=""; wrap.querySelector(".swipe-delete").style.transition="";
+      if(curX>delW*0.92){
+        const id=wrap.getAttribute("data-swipe-id");
+        bubble.style.transform=""; wrap.querySelector(".swipe-delete").style.transform="";
+        wrap.classList.remove("swipe-open");
+        if(id){
+          wrap.classList.add("deleting");
+          setTimeout(()=> deleteDirect(id), 320);
+        }
+      } else {
+        wrap.classList.remove("swipe-open");
+        bubble.style.transform=""; wrap.querySelector(".swipe-delete").style.transform="";
+      }
+      curX=0;
+    };
+    bubble.addEventListener("touchstart", e=> start(e.touches[0].clientX), {passive:true});
+    bubble.addEventListener("touchmove", e=>{ move(e.touches[0].clientX); if(curX<0) e.preventDefault(); }, {passive:false});
+    bubble.addEventListener("touchend", end, {passive:true});
+    bubble.addEventListener("mousedown", e=>{
+      start(e.clientX);
+      const mm=ev=> move(ev.clientX);
+      const mu=()=>{ end(); window.removeEventListener("mousemove",mm); window.removeEventListener("mouseup",mu); };
+      window.addEventListener("mousemove",mm);
+      window.addEventListener("mouseup",mu);
+    });
+    // tap en bubble sin swipe no hace nada (antes abría modal)
+  });
+}
+function askDelete(id){ deleteDirect(id); }
 
 // Avatar — Solo archivo (sin URL) + compresión automática
 function openAvatarModal(){

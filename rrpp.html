@@ -16,17 +16,16 @@
   <nav class="top-nav" style="position:relative">
     <a href="index.html" class="nav-logo"><span class="dot-logo"><img src="img/sky2.png" alt="SKY 2"></span> SKY <span class="neon">CLUB</span></a>
     <div style="display:flex;gap:8px">
-      <a href="index.html" class="btn btn-exit" style="height:32px"><i class="fa-solid fa-house"></i> Inicio</a>
-      <button class="btn btn-exit" onclick="logout()" style="height:32px"><i class="fa-solid fa-right-from-bracket"></i> Salir</button>
+      <button class="btn btn-reset" onclick="logout()" style="height:32px"><i class="fa-solid fa-right-from-bracket"></i> Salir</button>
     </div>
   </nav>
 
   <div class="rrpp-layout">
     <div class="rrpp-header">
+      <a href="index.html" class="back-arrow" aria-label="Volver"><i class="fa-solid fa-chevron-left"></i></a>
       <div class="avatar" id="rrppAvatar" onclick="openAvatarModal()" title="Cambiar foto"></div>
       <div class="rrpp-header-info">
         <div class="rrpp-header-name" id="rrppName">RRPP</div>
-        <div class="rrpp-header-sub"><span style="width:8px;height:8px;background:var(--green);border-radius:50%;display:inline-block"></span> en línea • lista activa</div>
       </div>
       <div class="badge" id="rrppIngresoBadge" style="background:rgba(204,255,0,0.10);border-color:rgba(204,255,0,0.22);color:var(--primary)"><i class="fa-solid fa-check" style="font-size:10px"></i> <span id="rrppIngresoCount">0</span></div>
       <span style="font-size:11px;color:var(--muted);letter-spacing:0.08em;display:none" class="hide-mobile">SKY CLUB</span>

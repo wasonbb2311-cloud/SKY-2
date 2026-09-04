@@ -81,9 +81,11 @@ function renderGrid(){
   });
   grid.innerHTML=users.map(u=>{
     const arr=lists[u.username]||[];
+    const visible = arr.slice(0,3);
+    const hasMore = arr.length>3;
     const body = arr.length===0
       ? '<div class="empty">Sin invitados aún</div>'
-      : arr.map((g,idx)=>{
+      : visible.map((g,idx)=>{
           const isIngreso=g.status==="ingreso", isSalio=g.status==="salio";
           const escRRPP=escapeHtml(u.username);
           return `<div class="guest-row" style="gap:6px">
@@ -94,7 +96,7 @@ function renderGrid(){
               <button class="check ${isSalio?'active-salio':''}" data-id="${g.id}" data-rrpp="${escRRPP}" data-action="salio" style="height:28px;padding:0 8px;font-size:11px;border-radius:8px;transition:all 0.18s ease" onclick="setGuestStatus('${escRRPP}','${g.id}','salio', this)" title="Marcar salió"><i class="fa-solid fa-xmark"></i></button>
             </div>
           </div>`;
-        }).join("");
+        }).join("") + (hasMore ? `<button onclick="openSheet('${escapeHtml(u.username)}')" aria-label="Ver lista completa" style="display:flex;align-items:center;gap:8px;margin:10px auto 4px;padding:6px 14px;border-radius:999px;background:rgba(16,26,18,0.95);border:1px solid rgba(204,255,0,0.18);color:var(--primary);font-size:11px;font-weight:700;letter-spacing:0.06em;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,0.2)"><span>más</span> <span style="width:18px;height:18px;border-radius:50%;background:rgba(204,255,0,0.16);display:flex;align-items:center;justify-content:center;border:1px solid rgba(204,255,0,0.24);box-shadow:0 0 10px rgba(204,255,0,0.35),0 0 18px rgba(204,255,0,0.18)"><i class="fa-solid fa-chevron-down" style="font-size:8px"></i></span></button>` : "");
     const ingresados = arr.filter(g=>g.status==="ingreso").length;
     return `<div class="rrpp-card" data-rrpp="${escapeHtml(u.username)}">
       <div class="rrpp-card-head" onclick="openSheet('${escapeHtml(u.username)}')" style="cursor:pointer" title="Ver lista completa">
