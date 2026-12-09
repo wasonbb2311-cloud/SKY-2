@@ -6,6 +6,7 @@ const DEFAULT_USERS = [
 const LS_KEYS = {
   USERS:  "disco_users",
   LISTS:  "disco_lists",
+  CARDS:  "disco_cards",
   STATUS: "disco_status",
   LASTMOD: "disco_lastModified"
 };
@@ -48,6 +49,28 @@ function saveLists(l){
     if(typeof cloudSaveLists==="function") cloudSaveLists(l);
   }catch(e){
     console.error("saveLists quota", e);
+    showToast("Sin espacio en el navegador");
+    throw e;
+  }
+}
+function getTarjetaCounts(){
+  try{
+    const value=localStorage.getItem(LS_KEYS.CARDS);
+    if(value===null) return {};
+    const counts=JSON.parse(value);
+    if(!counts || typeof counts!=="object" || Array.isArray(counts)) return {};
+    return Object.fromEntries(Object.entries(counts).filter(([,count])=>Number.isSafeInteger(count) && count>0));
+  }catch{
+    return {};
+  }
+}
+function saveTarjetaCounts(counts){
+  try{
+    localStorage.setItem(LS_KEYS.CARDS, JSON.stringify(counts));
+    dispatchUpdate();
+    if(typeof cloudSaveTarjetaCounts==="function") cloudSaveTarjetaCounts(counts);
+  }catch(e){
+    console.error("saveTarjetaCounts quota", e);
     showToast("Sin espacio en el navegador");
     throw e;
   }

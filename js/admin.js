@@ -2,13 +2,14 @@
 let currentAdmin=null;
 
 let _suppressRender = false;
-let _adminLastL = null, _adminLastS = null;
+let _adminLastL = null, _adminLastS = null, _adminLastCards = null;
 function initAdmin(){
   currentAdmin=requireRole("admin");
   if(!currentAdmin) return;
   renderAdmin();
   _adminLastL = JSON.stringify(getLists());
   _adminLastS = JSON.stringify(getStatus());
+  _adminLastCards = JSON.stringify(getTarjetaCounts());
   document.getElementById("searchInput").addEventListener("input", handleSearch);
   // Sync cross-tab + same tab polling — respeta _suppressRender para no hacer salto
   window.addEventListener("storage", e=>{ if(e.key && e.key.startsWith("disco_") && !_suppressRender) renderAdmin(); });
@@ -16,8 +17,10 @@ function initAdmin(){
   // polling for same-tab immediate update
   setInterval(()=>{
     if(_suppressRender) return;
-    const curL=JSON.stringify(getLists()), curS=JSON.stringify(getStatus());
-    if(curL!==_adminLastL || curS!==_adminLastS){ _adminLastL=curL; _adminLastS=curS; renderAdmin(); }
+    const curL=JSON.stringify(getLists()), curS=JSON.stringify(getStatus()), curCards=JSON.stringify(getTarjetaCounts());
+    if(curL!==_adminLastL || curS!==_adminLastS || curCards!==_adminLastCards){
+      _adminLastL=curL; _adminLastS=curS; _adminLastCards=curCards; renderAdmin();
+    }
   }, 800);
   // vigilancia de sesión eliminada (no respeta suppress)
   setInterval(()=>{
@@ -64,6 +67,7 @@ function toggleStatus(){
 
 function renderGrid(){
   const lists=getLists()||{};
+  const tarjetaCounts=getTarjetaCounts();
   const lastMod=getLastModified()||{};
   const users=getUsers().filter(u=>u.role==="rrpp").sort((a,b)=> (lastMod[b.username]||0) - (lastMod[a.username]||0) || a.username.localeCompare(b.username));
   const grid=document.getElementById("adminGrid");
@@ -81,9 +85,10 @@ function renderGrid(){
   });
   grid.innerHTML=users.map(u=>{
     const arr=lists[u.username]||[];
+    const tarjetas=tarjetaCounts[u.username]||0;
     const visible = arr.slice(0,3);
-    const hasMore = arr.length>3;
-    const body = arr.length===0
+    const hasMoreGuests = arr.length>3;
+    const body = arr.length===0 && tarjetas===0
       ? '<div class="empty">Sin invitados aún</div>'
       : visible.map((g,idx)=>{
           const isIngreso=g.status==="ingreso", isSalio=g.status==="salio";
@@ -96,20 +101,25 @@ function renderGrid(){
               <button class="check ${isSalio?'active-salio':''}" data-id="${g.id}" data-rrpp="${escRRPP}" data-action="salio" style="height:28px;padding:0 8px;font-size:11px;border-radius:8px;transition:all 0.18s ease" onclick="setGuestStatus('${escRRPP}','${g.id}','salio', this)" title="Marcar salió"><i class="fa-solid fa-xmark"></i></button>
             </div>
           </div>`;
-        }).join("") + (hasMore ? `<button onclick="openSheet('${escapeHtml(u.username)}')" aria-label="Ver lista completa" style="display:flex;align-items:center;gap:8px;margin:10px auto 4px;padding:6px 14px;border-radius:999px;background:rgba(16,26,18,0.95);border:1px solid rgba(204,255,0,0.18);color:var(--primary);font-size:11px;font-weight:700;letter-spacing:0.06em;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,0.2)"><span>más</span> <span style="width:18px;height:18px;border-radius:50%;background:rgba(204,255,0,0.16);display:flex;align-items:center;justify-content:center;border:1px solid rgba(204,255,0,0.24);box-shadow:0 0 10px rgba(204,255,0,0.35),0 0 18px rgba(204,255,0,0.18)"><i class="fa-solid fa-chevron-down" style="font-size:8px"></i></span></button>` : "");
+        }).join("") + renderTarjetaRow(u.username, tarjetas) + (hasMoreGuests ? `<button class="btn-ver-mas" onclick="openSheet('${escapeHtml(u.username)}')" aria-label="Ver lista completa"><span>Ver más</span><span><i class="fa-solid fa-chevron-down"></i></span></button>` : "");
     const ingresados = arr.filter(g=>g.status==="ingreso").length;
+        const totalPersonas = ingresados + tarjetas;
     return `<div class="rrpp-card" data-rrpp="${escapeHtml(u.username)}">
       <div class="rrpp-card-head" onclick="openSheet('${escapeHtml(u.username)}')" style="cursor:pointer" title="Ver lista completa">
         <div class="avatar" onclick="event.stopPropagation(); openAvatarView('${escapeHtml(u.username)}')" title="Ver foto">${avatarHTML(u)}</div>
         <div class="rrpp-info"><div class="rrpp-name">${escapeHtml(formatDisplayName(u.username))}</div><div class="rrpp-count">Lista</div></div>
-        <div style="display:flex;gap:6px;align-items:center">
-          <div class="badge">${arr.length} personas</div>
-          <div class="badge" data-ingreso="${escapeHtml(u.username)}" style="background:${ingresados>0?'rgba(204,255,0,0.12)':'rgba(255,255,255,0.04)'};border-color:${ingresados>0?'rgba(204,255,0,0.32)':'#1e2e1e'};color:${ingresados>0?'#CCFF00':'var(--muted)'}"><i class="fa-solid fa-check" style="font-size:10px"></i> ${ingresados}</div>
+        <div class="rrpp-card-controls">
+          <button type="button" class="btn-tarj tarjeta-action" data-action="add-tarjeta" data-rrpp="${escapeHtml(u.username)}" title="Agregar una tarjeta">Tarj</button>
+          <div class="rrpp-card-counts">
+            <div class="badge badge-ingresos-state ${totalPersonas>0?'has-ingresos':''}" data-total-personas="${escapeHtml(u.username)}">${totalPersonas} personas</div>
+            <div class="badge" data-ingreso="${escapeHtml(u.username)}"><i class="fa-solid fa-check" style="font-size:10px"></i> ${ingresados}</div>
+          </div>
         </div>
       </div>
       <div class="rrpp-body">${body}</div>
     </div>`;
   }).join("");
+  bindTarjetaControls(grid);
   // Restaura scroll exactamente donde estaba
   grid.querySelectorAll(".rrpp-card").forEach(card=>{
     const name=card.querySelector(".rrpp-name")?.textContent?.trim();
@@ -120,12 +130,47 @@ function renderGrid(){
   });
 }
 
+function renderTarjetaRow(username, count){
+  if(count===0) return "";
+  return `<div class="guest-row tarjeta-row">
+    <div class="guest-name">TARJETAS</div>
+    <div class="badge tarjeta-count">${count}</div>
+    <button type="button" class="tarjeta-delete tarjeta-action" data-action="remove-tarjeta" data-rrpp="${escapeHtml(username)}" aria-label="Eliminar una tarjeta" title="Eliminar una tarjeta"><i class="fa-solid fa-trash"></i></button>
+  </div>`;
+}
+function bindTarjetaControls(container){
+  container.querySelectorAll(".tarjeta-action").forEach(button=>{
+    button.addEventListener("click", event=>{
+      event.stopPropagation();
+      updateTarjetaCount(button.dataset.rrpp, button.dataset.action==="add-tarjeta" ? 1 : -1);
+    });
+  });
+}
+function updateTarjetaCount(username, amount){
+  const counts=getTarjetaCounts();
+  const next=(counts[username]||0)+amount;
+  if(next>0) counts[username]=next;
+  else delete counts[username];
+  saveTarjetaCounts(counts);
+  touchLastModified(username);
+  _adminLastCards=JSON.stringify(counts);
+  if(document.getElementById("sheetList")?.classList.contains("show")) openSheet(username);
+}
+
 function handleSearch(){
   const q=(document.getElementById("searchInput")?.value||"").trim().toLowerCase();
   const wrap=document.getElementById("searchResults");
   const list=document.getElementById("searchList");
   if(!wrap || !list) return;
-  if(!q){ wrap.classList.remove("show"); return; }
+  const cards=[...document.querySelectorAll(".rrpp-card")];
+  if(!q){
+    cards.forEach(card=>{ card.hidden=false; });
+    wrap.classList.remove("show");
+    return;
+  }
+  const matchingCards=cards.filter(card=>card.dataset.rrpp?.toLowerCase().includes(q));
+  const rrppMatch=matchingCards.length>0;
+  cards.forEach(card=>{ card.hidden=rrppMatch && !matchingCards.includes(card); });
   const lists=getLists()||{};
   let results=[];
   Object.entries(lists).forEach(([rrpp, arr])=>{
@@ -134,6 +179,7 @@ function handleSearch(){
     });
   });
   if(results.length===0){
+    if(rrppMatch){ wrap.classList.remove("show"); return; }
     list.innerHTML=`<div style="color:var(--muted);font-size:13px;padding:8px">No se encontraron resultados para "${escapeHtml(q)}"</div>`;
     wrap.classList.add("show"); return;
   }
@@ -142,7 +188,7 @@ function handleSearch(){
     const escRRPP=escapeHtml(r.rrpp);
     const displayRRPP=escapeHtml(formatDisplayName(r.rrpp));
     return `<div class="result-item">
-      <div class="result-left"><div class="result-name">${escapeHtml(formatDisplayName(r.g.name))}</div><div class="result-meta">Lista de <b style="color:white">${displayRRPP}</b> • ${escapeHtml(r.g.timestamp||"")}</div></div>
+      <div class="result-left"><div class="result-name">${escapeHtml(formatDisplayName(r.g.name))}</div><div class="result-meta">Lista de <b style="color:var(--secondary)">${displayRRPP}</b> • ${escapeHtml(r.g.timestamp||"")}</div></div>
       <div class="result-actions">
         <button class="check ${isIngreso?'active-ingreso':''}" data-id="${r.g.id}" data-action="ingreso" style="transition:all 0.18s ease" onclick="setGuestStatus('${escRRPP}','${r.g.id}','ingreso', this)"><i class="fa-solid fa-check"></i> INGRESÓ</button>
         <button class="check ${isSalio?'active-salio':''}" data-id="${r.g.id}" data-action="salio" style="transition:all 0.18s ease" onclick="setGuestStatus('${escRRPP}','${r.g.id}','salio', this)"><i class="fa-solid fa-xmark"></i> SALIÓ</button>
@@ -175,18 +221,16 @@ function setGuestStatus(rrpp, id, status, btnEl){
     btnEl.style.transform="scale(0.88)";
     setTimeout(()=> btnEl.style.transform="scale(1)", 160);
   }
-  // Actualiza contador "X ingresaron" de la tarjeta sin reconstruir
-  const card=document.querySelector(`.rrpp-card[data-rrpp="${CSS.escape(rrpp)}"]`);
-  if(card){
-    const badge=card.querySelector(`[data-ingreso="${CSS.escape(rrpp)}"]`);
-    if(badge){
-      const newIngresados=lists[rrpp].filter(g=>g.status==="ingreso").length;
-      badge.innerHTML=`<i class="fa-solid fa-check" style="font-size:10px"></i> ${newIngresados}`;
-      badge.style.background=newIngresados>0?'rgba(204,255,0,0.12)':'rgba(255,255,255,0.04)';
-      badge.style.borderColor=newIngresados>0?'rgba(204,255,0,0.32)':'#1e2e1e';
-      badge.style.color=newIngresados>0?'#CCFF00':'var(--muted)';
-    }
-  }
+  // Mantiene los colores intercambiados en la tarjeta y en la lista completa
+  const newIngresados=lists[rrpp].filter(g=>g.status==="ingreso").length;
+  const totalPersonas=newIngresados+(getTarjetaCounts()[rrpp]||0);
+  document.querySelectorAll(`[data-ingreso="${CSS.escape(rrpp)}"]`).forEach(badge=>{
+    badge.innerHTML=`<i class="fa-solid fa-check" style="font-size:10px"></i> ${newIngresados}`;
+  });
+  document.querySelectorAll(`[data-total-personas="${CSS.escape(rrpp)}"]`).forEach(badge=>{
+    badge.classList.toggle("has-ingresos", totalPersonas>0);
+    badge.textContent=`${totalPersonas} personas`;
+  });
 
   try{
     const json=JSON.stringify(lists);
@@ -242,7 +286,15 @@ function renderUserListManage(){
     return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card2);border:1px solid var(--border);border-radius:12px">
       <div class="avatar" style="width:36px;height:36px;font-size:11px">${avatarHTML(u)}</div>
       <div style="flex:1;min-width:0">
-        <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(formatDisplayName(u.username))}${selfLabel}</div>
+        <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;width:100%;padding:8px 0">
+            <div style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:13px;color:white;">
+              ${escapeHtml(formatDisplayName(u.username))}${selfLabel}
+            </div>
+            <div style="color:#A88A7A;font-size:13px;font-weight:700;margin-left:auto;">
+              <span style="margin-right:4px;">Contra:</span>
+              <span style="color:#FF4D00;font-weight:700;margin-left:4px;">${u.password||""}</span>
+            </div>
+        </div>
         <div style="margin-top:2px">${roleBadge}</div>
       </div>
       ${delBtn}
@@ -288,17 +340,19 @@ function openAvatarView(username){
     if(img){
       img.style.width="100%"; img.style.height="100%"; img.style.objectFit="cover"; img.style.objectPosition="center";
       img.style.background="transparent"; img.style.display="block";
-      preview.style.padding="0"; preview.style.background="#0a1410";
+      preview.style.padding="0"; preview.style.background="#1A0E05";
     }
   }
   document.getElementById("modalAvatarView").classList.add("show");
 }
 function openSheet(username){
   const lists=getLists()||{};
+  const tarjetas=getTarjetaCounts()[username]||0;
   const users=getUsers()||[];
   const u=users.find(x=>x.username===username);
   const arr=lists[username]||[];
   const ingresados=arr.filter(g=>g.status==="ingreso").length;
+  const totalPersonas=ingresados+tarjetas;
   // Header idéntico a la tarjeta: foto, nombre, contadores
   const head=document.getElementById("sheetHead");
   if(head && u){
@@ -310,15 +364,15 @@ function openSheet(username){
           <div style="font-size:11px;color:var(--muted);letter-spacing:0.06em">Lista • ${arr.length} personas</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
-          <div class="badge">${arr.length} personas</div>
-          <div class="badge" style="background:${ingresados>0?'rgba(204,255,0,0.12)':'rgba(255,255,255,0.04)'};border-color:${ingresados>0?'rgba(204,255,0,0.32)':'#1e2e1e'};color:${ingresados>0?'#CCFF00':'var(--muted)'}"><i class="fa-solid fa-check" style="font-size:10px"></i> ${ingresados}</div>
+          <div class="badge badge-ingresos-state ${totalPersonas>0?'has-ingresos':''}" data-total-personas="${escapeHtml(username)}">${totalPersonas} personas</div>
+          <div class="badge" data-ingreso="${escapeHtml(username)}"><i class="fa-solid fa-check" style="font-size:10px"></i> ${ingresados}</div>
           <button class="btn" onclick="closeSheet()" style="height:32px;padding:0 10px;background:transparent;flex-shrink:0"><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>`;
   }
   const body=document.getElementById("sheetBody");
   if(!body) return;
-  if(arr.length===0){
+  if(arr.length===0 && tarjetas===0){
     body.innerHTML='<div class="empty">Sin invitados aún</div>';
   } else {
     body.innerHTML=arr.map((g,idx)=>{
@@ -332,7 +386,8 @@ function openSheet(username){
           <button class="check ${isSalio?'active-salio':''}" data-id="${g.id}" data-rrpp="${escRRPP}" data-action="salio" onclick="setGuestStatus('${escRRPP}','${g.id}','salio', this)"><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>`;
-    }).join("");
+    }).join("") + renderTarjetaRow(username, tarjetas);
+    bindTarjetaControls(body);
   }
   document.getElementById("sheetList").classList.add("show");
 }
@@ -393,6 +448,12 @@ function   deleteUser(username){
       _adminLastL = JSON.stringify(lists);
     }
     const m=getLastModified(); if(m[username]){ delete m[username]; saveLastModified(m); }
+    const tarjetaCounts=getTarjetaCounts();
+    if(username in tarjetaCounts){
+      delete tarjetaCounts[username];
+      saveTarjetaCounts(tarjetaCounts);
+      _adminLastCards=JSON.stringify(tarjetaCounts);
+    }
   }
   renderUserListManage();
   renderGrid();
@@ -426,13 +487,15 @@ function createUser(e){
 
 function confirmReset(){
   document.getElementById("confirmTitle").textContent="¿Resetear todas las listas?";
-  document.getElementById("confirmDesc").textContent="Se eliminarán TODOS los nombres y se vaciarán todos los chats. Los usuarios y fotos se conservarán. Esta acción no se puede deshacer.";
+  document.getElementById("confirmDesc").textContent="Se eliminarán TODOS los nombres, se restablecerán las tarjetas y se vaciarán todos los chats. Los usuarios y fotos se conservarán. Esta acción no se puede deshacer.";
   const btn=document.getElementById("confirmBtn");
   btn.textContent="Confirmar";
   btn.style.background="var(--red)"; btn.style.borderColor="var(--red)"; btn.style.color="white";
   btn.onclick=()=>{
     const lists=getLists(); Object.keys(lists).forEach(k=> lists[k]=[]); saveLists(lists);
     _adminLastL = JSON.stringify(getLists());
+    saveTarjetaCounts({});
+    _adminLastCards = JSON.stringify(getTarjetaCounts());
     closeModal("modalConfirm"); showToast("Listas reseteadas correctamente");
   };
   document.getElementById("modalConfirm").classList.add("show");

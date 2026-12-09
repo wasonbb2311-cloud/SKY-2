@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <nav class="top-nav">
+  <nav class="top-nav rrpp-top-nav">
     <a href="index.html" class="nav-logo"><span class="dot-logo"><img src="img/sky2.png" alt="SKY 2"></span> SKY <span class="neon">CLUB</span></a>
     <div style="display:flex;gap:8px">
       <button class="btn btn-reset" onclick="logout()" style="height:32px"><i class="fa-solid fa-right-from-bracket"></i> Salir</button>
@@ -22,17 +22,20 @@
 
   <div class="rrpp-layout">
     <div class="rrpp-header">
-      <a href="index.html" class="back-arrow" aria-label="Volver"><i class="fa-solid fa-chevron-left"></i></a>
+      <a href="index.html?choose=1" class="back-arrow" aria-label="Volver"><i class="fa-solid fa-chevron-left"></i></a>
       <div class="avatar" id="rrppAvatar" onclick="openAvatarModal()" title="Cambiar foto"></div>
       <div class="rrpp-header-info">
         <div class="rrpp-header-name" id="rrppName">RRPP</div>
       </div>
-      <div class="badge" id="rrppIngresoBadge" style="background:rgba(204,255,0,0.10);border-color:rgba(204,255,0,0.22);color:var(--primary)"><i class="fa-solid fa-check" style="font-size:10px"></i> <span id="rrppIngresoCount">0</span></div>
+      <div class="rrpp-header-counts" aria-label="Resumen de personas">
+        <div class="badge" id="rrppIngresoBadge" title="Personas ingresadas" aria-label="Personas ingresadas"><i class="fa-solid fa-check" style="font-size:10px"></i><span id="rrppIngresoCount">0</span></div>
+        <div class="badge rrpp-header-tarjetas" id="rrppTarjetasBadge" title="Tarjetas" aria-label="Tarjetas"><i class="fa-solid fa-ticket"></i><span class="rrpp-counter-label">TARJ</span><span id="rrppTarjetasCount">0</span></div>
+        <div class="badge rrpp-header-total" id="rrppTotalBadge" title="Total de personas" aria-label="Total de personas"><i class="fa-solid fa-users"></i><span class="rrpp-counter-label">TOTAL</span><span id="rrppTotalCount">0</span></div>
+      </div>
       <span style="font-size:11px;color:var(--muted);letter-spacing:0.08em;display:none" class="hide-mobile">SKY CLUB</span>
     </div>
 
     <div class="messages-area" id="messagesArea">
-      <div class="block-banner" id="blockBanner"><i class="fa-solid fa-ban"></i> El administrador ha cerrado las listas. No puedes enviar nombres.</div>
       <div id="bubbles"></div>
     </div>
 

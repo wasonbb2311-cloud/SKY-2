@@ -1,11 +1,30 @@
 // auth.js — Autenticación y sesión
 function getSession(){
-  try{ return JSON.parse(sessionStorage.getItem("disco_session")||"null") }catch{return null}
+  let raw=localStorage.getItem("disco_session");
+  if(!raw){
+    try{ raw=sessionStorage.getItem("disco_session"); }catch{}
+  }
+  if(!raw) return null;
+  try{
+    const stored=JSON.parse(raw);
+    if(!stored || typeof stored.username!=="string" || !["admin","rrpp"].includes(stored.role)){
+      clearSession();
+      return null;
+    }
+    const session={username:stored.username,role:stored.role};
+    if(raw!==JSON.stringify(session)) setSession(session);
+    return session;
+  }catch{
+    clearSession();
+    return null;
+  }
 }
 function setSession(user){
-  sessionStorage.setItem("disco_session", JSON.stringify(user));
+  localStorage.setItem("disco_session", JSON.stringify({username:user.username,role:user.role}));
+  sessionStorage.removeItem("disco_session");
 }
 function clearSession(){
+  localStorage.removeItem("disco_session");
   sessionStorage.removeItem("disco_session");
 }
 function logout(){

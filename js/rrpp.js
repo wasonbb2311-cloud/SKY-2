@@ -15,6 +15,7 @@ function initRRPP(){
 
   renderBlocked();
   renderBubbles();
+  updateRRPPBadge();
 
   document.getElementById("rrppInput").addEventListener("keydown", handleRRPPKey);
   document.getElementById("rrppInput").addEventListener("input", function(){ autoResize(this); });
@@ -38,10 +39,10 @@ function initRRPP(){
   window.addEventListener("storage", e=>{ if(e.key && e.key.startsWith("disco_")){ refreshRRPP(); }});
   window.addEventListener("disco:update", refreshRRPP);
 
-  let lastL=JSON.stringify(getLists()), lastS=JSON.stringify(getStatus()), lastU=JSON.stringify(getUsers());
+  let lastL=JSON.stringify(getLists()), lastS=JSON.stringify(getStatus()), lastU=JSON.stringify(getUsers()), lastC=JSON.stringify(getTarjetaCounts());
   setInterval(()=>{
-    const curL=JSON.stringify(getLists()), curS=JSON.stringify(getStatus()), curU=JSON.stringify(getUsers());
-    if(curL!==lastL || curS!==lastS || curU!==lastU){ lastL=curL; lastS=curS; lastU=curU; refreshRRPP(); }
+    const curL=JSON.stringify(getLists()), curS=JSON.stringify(getStatus()), curU=JSON.stringify(getUsers()), curC=JSON.stringify(getTarjetaCounts());
+    if(curL!==lastL || curS!==lastS || curU!==lastU || curC!==lastC){ lastL=curL; lastS=curS; lastU=curU; lastC=curC; refreshRRPP(); }
   }, 800);
 
   if(window.visualViewport){
@@ -121,11 +122,16 @@ function refreshRRPP(){
 function updateRRPPBadge(){
   const badge=document.getElementById("rrppIngresoBadge");
   const countEl=document.getElementById("rrppIngresoCount");
-  if(!badge || !countEl || !currentRRPP) return;
+  const tarjetasEl=document.getElementById("rrppTarjetasCount");
+  const totalEl=document.getElementById("rrppTotalCount");
+  if(!badge || !countEl || !tarjetasEl || !totalEl || !currentRRPP) return;
   const lists=getLists()||{};
   const arr=lists[currentRRPP.username]||[];
+  const tarjetas=getTarjetaCounts()[currentRRPP.username]||0;
   const ingresados=arr.filter(g=>g.status==="ingreso").length;
   countEl.textContent=ingresados;
+  tarjetasEl.textContent=tarjetas;
+  totalEl.textContent=ingresados+tarjetas;
   if(ingresados>0){
     badge.style.background="rgba(204,255,0,0.14)";
     badge.style.borderColor="rgba(204,255,0,0.32)";
@@ -139,16 +145,13 @@ function updateRRPPBadge(){
 
 function renderBlocked(){
   const status=getStatus();
-  const banner=document.getElementById("blockBanner");
   const input=document.getElementById("rrppInput");
   const btn=document.getElementById("sendBtn");
-  if(!banner || !input || !btn) return;
+  if(!input || !btn) return;
   if(status.state==="stop"){
-    banner.classList.add("show");
     input.disabled=true; btn.disabled=true;
     input.placeholder="Listas cerradas por administrador";
   } else {
-    banner.classList.remove("show");
     input.disabled=false; btn.disabled=false;
     input.placeholder="Escribir";
   }
@@ -159,6 +162,8 @@ function renderBubbles(){
   const arr=lists[currentRRPP.username]||[];
   const cont=document.getElementById("bubbles");
   if(!cont) return;
+  const area=document.getElementById("messagesArea");
+  const shouldStickToBottom=!area || area.scrollHeight-area.clientHeight-area.scrollTop<=48;
   const isLocked = getStatus().state==="stop";
   if(arr.length===0){
     cont.innerHTML=`<div style="text-align:center;padding:40px 20px;color:var(--muted);font-size:13px">
@@ -169,7 +174,7 @@ function renderBubbles(){
   }
   cont.innerHTML=arr.map((g, idx)=>{
     let bubbleClass="bubble", statusIcon="";
-    if(g.status==="ingreso"){ bubbleClass+=" ingreso"; statusIcon='<span style="color:var(--green);font-size:12px"><i class="fa-solid fa-circle-check"></i> ingresó</span>'; }
+    if(g.status==="ingreso"){ bubbleClass+=" ingreso"; statusIcon='<span style="color:#CCFF00;font-size:12px"><i class="fa-solid fa-circle-check"></i> ingresó</span>'; }
     else if(g.status==="salio"){ bubbleClass+=" salio"; statusIcon='<span style="color:#ff6b6b;font-size:12px"><i class="fa-solid fa-circle-xmark"></i> salió</span>'; }
     const swipeDel = isLocked ? '' : `<div class="swipe-delete" onclick="deleteDirect('${g.id}')"><i class="fa-solid fa-trash"></i> Eliminar</div>`;
     return `<div class="bubble-wrap" data-swipe-id="${g.id}">
@@ -181,8 +186,7 @@ function renderBubbles(){
     </div>`;
   }).join("");
   if(!isLocked) attachSwipeToBubbles();
-  const area=document.getElementById("messagesArea");
-  if(area) setTimeout(()=> area.scrollTop=area.scrollHeight, 50);
+  if(area && shouldStickToBottom) requestAnimationFrame(()=>{ area.scrollTop=area.scrollHeight; });
 }
 
 function handleRRPPKey(e){

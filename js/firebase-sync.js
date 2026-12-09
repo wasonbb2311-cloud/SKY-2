@@ -60,6 +60,20 @@ function setupRealtimeListeners(){
     }
   });
 
+  // TARJETA COUNTS
+  db.doc("disco/cards").onSnapshot(snap=>{
+    if(!snap.exists) return;
+    const data=snap.data();
+    if(data && data.counts && typeof data.counts==="object"){
+      const remote=JSON.stringify(data.counts);
+      const local=localStorage.getItem(LS_KEYS.CARDS);
+      if(local!==remote){
+        localStorage.setItem(LS_KEYS.CARDS, remote);
+        window.dispatchEvent(new CustomEvent("disco:update"));
+      }
+    }
+  });
+
   // STATUS
   db.doc("disco/status").onSnapshot(snap=>{
     if(!snap.exists) return;
@@ -93,18 +107,21 @@ function setupRealtimeListeners(){
 function pushLocalToCloudIfNeeded(){
   setTimeout(async()=>{
     try{
-      const [uSnap,lSnap,sSnap,mSnap]=await Promise.all([
+      const [uSnap,lSnap,cSnap,sSnap,mSnap]=await Promise.all([
         db.doc("disco/users").get(),
         db.doc("disco/lists").get(),
+        db.doc("disco/cards").get(),
         db.doc("disco/status").get(),
         db.doc("disco/lastModified").get()
       ]);
       const localUsers=localStorage.getItem(LS_KEYS.USERS);
       const localLists=localStorage.getItem(LS_KEYS.LISTS);
+      const localCards=localStorage.getItem(LS_KEYS.CARDS);
       const localStatus=localStorage.getItem(LS_KEYS.STATUS);
       const localMod=localStorage.getItem(LS_KEYS.LASTMOD);
       if(!uSnap.exists && localUsers) await db.doc("disco/users").set({users: JSON.parse(localUsers)});
       if(!lSnap.exists && localLists) await db.doc("disco/lists").set({lists: JSON.parse(localLists)});
+      if(!cSnap.exists && localCards) await db.doc("disco/cards").set({counts: JSON.parse(localCards)});
       if(!sSnap.exists && localStatus) await db.doc("disco/status").set(JSON.parse(localStatus));
       if(!mSnap.exists && localMod) await db.doc("disco/lastModified").set(JSON.parse(localMod));
       console.log("[Firebase] Push inicial completado");
@@ -120,6 +137,10 @@ function cloudSaveUsers(users){
 function cloudSaveLists(lists){
   if(!firestoreEnabled || !db) return;
   db.doc("disco/lists").set({lists}).catch(e=>console.error("cloud lists", e));
+}
+function cloudSaveTarjetaCounts(counts){
+  if(!firestoreEnabled || !db) return;
+  db.doc("disco/cards").set({counts}).catch(e=>console.error("cloud cards", e));
 }
 function cloudSaveStatus(status){
   if(!firestoreEnabled || !db) return;
