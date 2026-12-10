@@ -122,9 +122,11 @@ function refreshRRPP(){
 function updateRRPPBadge(){
   const badge=document.getElementById("rrppIngresoBadge");
   const countEl=document.getElementById("rrppIngresoCount");
+  const tarjetasBadge=document.getElementById("rrppTarjetasBadge");
   const tarjetasEl=document.getElementById("rrppTarjetasCount");
+  const totalBadge=document.getElementById("rrppTotalBadge");
   const totalEl=document.getElementById("rrppTotalCount");
-  if(!badge || !countEl || !tarjetasEl || !totalEl || !currentRRPP) return;
+  if(!badge || !countEl || !tarjetasBadge || !tarjetasEl || !totalBadge || !totalEl || !currentRRPP) return;
   const lists=getLists()||{};
   const arr=lists[currentRRPP.username]||[];
   const tarjetas=getTarjetaCounts()[currentRRPP.username]||0;
@@ -132,15 +134,10 @@ function updateRRPPBadge(){
   countEl.textContent=ingresados;
   tarjetasEl.textContent=tarjetas;
   totalEl.textContent=ingresados+tarjetas;
-  if(ingresados>0){
-    badge.style.background="rgba(204,255,0,0.14)";
-    badge.style.borderColor="rgba(204,255,0,0.32)";
-    badge.style.color="#CCFF00";
-  } else {
-    badge.style.background="rgba(255,255,255,0.04)";
-    badge.style.borderColor="#1e2e1e";
-    badge.style.color="var(--muted)";
-  }
+  badge.classList.toggle("has-ingresos",ingresados>0);
+  badge.classList.toggle("is-zero",ingresados===0);
+  tarjetasBadge.classList.toggle("has-tarjetas",tarjetas>0);
+  totalBadge.classList.toggle("has-total",ingresados+tarjetas>0);
 }
 
 function renderBlocked(){
@@ -174,7 +171,7 @@ function renderBubbles(){
   }
   cont.innerHTML=arr.map((g, idx)=>{
     let bubbleClass="bubble", statusIcon="";
-    if(g.status==="ingreso"){ bubbleClass+=" ingreso"; statusIcon='<span style="color:#CCFF00;font-size:12px"><i class="fa-solid fa-circle-check"></i> ingresó</span>'; }
+    if(g.status==="ingreso"){ bubbleClass+=" ingreso"; statusIcon='<span style="color:var(--primary);font-size:12px"><i class="fa-solid fa-circle-check"></i> ingresó</span>'; }
     else if(g.status==="salio"){ bubbleClass+=" salio"; statusIcon='<span style="color:#ff6b6b;font-size:12px"><i class="fa-solid fa-circle-xmark"></i> salió</span>'; }
     const swipeDel = isLocked ? '' : `<div class="swipe-delete" onclick="deleteDirect('${g.id}')"><i class="fa-solid fa-trash"></i> Eliminar</div>`;
     return `<div class="bubble-wrap" data-swipe-id="${g.id}">
@@ -279,6 +276,10 @@ function askDelete(id){ deleteDirect(id); }
 function openAvatarModal(){
   document.getElementById("avatarFile").value="";
   const e=document.getElementById("avatarError"); e.textContent=""; e.classList.remove("show"); e.style.display="none";
+  const modalUser=document.getElementById("avatarModalUser");
+  if(modalUser && currentRRPP) modalUser.textContent=formatDisplayName(currentRRPP.username);
+  const fileName=document.getElementById("avatarFileName");
+  if(fileName) fileName.textContent="";
   const preview=document.getElementById("avatarPreview");
   if(preview && currentRRPP) preview.innerHTML=avatarHTML(currentRRPP, 168);
   // preview en vivo al elegir archivo
@@ -287,7 +288,12 @@ function openAvatarModal(){
     fileInput._previewBound=true;
     fileInput.addEventListener("change", ()=>{
       const f=fileInput.files && fileInput.files[0];
-      if(!f || !f.type.startsWith("image/") || !preview) return;
+      if(!f){
+        if(fileName) fileName.textContent="";
+        return;
+      }
+      if(fileName) fileName.textContent=f.name;
+      if(!f.type.startsWith("image/") || !preview) return;
       const r=new FileReader();
       r.onload=ev=>{ preview.innerHTML=`<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover">`; };
       r.readAsDataURL(f);

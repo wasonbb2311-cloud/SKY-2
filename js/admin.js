@@ -4,6 +4,7 @@ let currentAdmin=null;
 let _suppressRender = false;
 let _adminLastL = null, _adminLastS = null, _adminLastCards = null;
 let _tarjetaSortTimer = null;
+const _tarjetaRowRemovalTimers = new WeakMap();
 function initAdmin(){
   currentAdmin=requireRole("admin");
   if(!currentAdmin) return;
@@ -141,9 +142,25 @@ function renderTarjetaRow(username, count){
 }
 function bindTarjetaControls(container){
   container.querySelectorAll(".tarjeta-action").forEach(button=>{
+    let lastTouchActivation=0;
+    const showFeedback=()=>{
+      button.classList.remove("tarjeta-action-feedback");
+      void button.offsetWidth;
+      button.classList.add("tarjeta-action-feedback");
+    };
+    const activate=()=>{
+      showFeedback();
+      updateTarjetaCount(button.dataset.rrpp, button.dataset.action==="add-tarjeta" ? 1 : -1);
+    };
+    button.addEventListener("touchstart", event=>{
+      event.stopPropagation();
+      lastTouchActivation=Date.now();
+      activate();
+    }, {passive:true});
     button.addEventListener("click", event=>{
       event.stopPropagation();
-      updateTarjetaCount(button.dataset.rrpp, button.dataset.action==="add-tarjeta" ? 1 : -1);
+      if(event.detail!==0 && Date.now()-lastTouchActivation<800) return;
+      activate();
     });
   });
 }
@@ -190,6 +207,10 @@ function updateTarjetaRow(container,username,count,hasGuests){
   let row=container.querySelector(".tarjeta-row");
   if(count>0){
     if(row){
+      clearTimeout(_tarjetaRowRemovalTimers.get(row));
+      _tarjetaRowRemovalTimers.delete(row);
+      const deleteButton=row.querySelector(".tarjeta-delete");
+      if(deleteButton) deleteButton.disabled=false;
       const value=row.querySelector(".tarjeta-count");
       if(value) value.textContent=count;
     }else{
@@ -202,8 +223,19 @@ function updateTarjetaRow(container,username,count,hasGuests){
       if(row) bindTarjetaControls(row);
     }
   }else if(row){
-    row.remove();
-    if(!hasGuests) container.innerHTML='<div class="empty">Sin invitados aún</div>';
+    const deleteButton=row.querySelector(".tarjeta-delete");
+    const removeRow=()=>{
+      _tarjetaRowRemovalTimers.delete(row);
+      if(!row.isConnected || (getTarjetaCounts()[username]||0)>0) return;
+      row.remove();
+      if(!hasGuests) container.innerHTML='<div class="empty">Sin invitados aún</div>';
+    };
+    if(deleteButton?.classList.contains("tarjeta-action-feedback")){
+      deleteButton.disabled=true;
+      _tarjetaRowRemovalTimers.set(row,setTimeout(removeRow,180));
+    }else{
+      removeRow();
+    }
   }
 }
 function scheduleTarjetaCardSort(){
@@ -397,15 +429,7 @@ function openAvatarView(username){
   if(!u) return;
   document.getElementById("avatarViewName").textContent=formatDisplayName(u.username);
   const preview=document.getElementById("avatarViewPreview");
-  if(preview){
-    preview.innerHTML=avatarHTML(u, 168);
-    const img=preview.querySelector("img");
-    if(img){
-      img.style.width="100%"; img.style.height="100%"; img.style.objectFit="cover"; img.style.objectPosition="center";
-      img.style.background="transparent"; img.style.display="block";
-      preview.style.padding="0"; preview.style.background="#1A0E05";
-    }
-  }
+  if(preview) preview.innerHTML=avatarHTML(u, 168);
   document.getElementById("modalAvatarView").classList.add("show");
 }
 function openSheet(username){

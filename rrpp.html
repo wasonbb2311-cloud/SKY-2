@@ -28,7 +28,7 @@
         <div class="rrpp-header-name" id="rrppName">RRPP</div>
       </div>
       <div class="rrpp-header-counts" aria-label="Resumen de personas">
-        <div class="badge" id="rrppIngresoBadge" title="Personas ingresadas" aria-label="Personas ingresadas"><i class="fa-solid fa-check" style="font-size:10px"></i><span id="rrppIngresoCount">0</span></div>
+        <div class="badge is-zero" id="rrppIngresoBadge" title="Personas ingresadas" aria-label="Personas ingresadas"><i class="fa-solid fa-check" style="font-size:10px"></i><span id="rrppIngresoCount">0</span></div>
         <div class="badge rrpp-header-tarjetas" id="rrppTarjetasBadge" title="Tarjetas" aria-label="Tarjetas"><i class="fa-solid fa-ticket"></i><span class="rrpp-counter-label">TARJ</span><span id="rrppTarjetasCount">0</span></div>
         <div class="badge rrpp-header-total" id="rrppTotalBadge" title="Total de personas" aria-label="Total de personas"><i class="fa-solid fa-users"></i><span class="rrpp-counter-label">TOTAL</span><span id="rrppTotalCount">0</span></div>
       </div>
@@ -47,17 +47,28 @@
 
   <!-- Modal Avatar — Solo archivo -->
   <div class="modal-overlay" id="modalAvatar">
-    <div class="modal">
-      <h2 class="modal-title">Cambiar foto de perfil</h2>
-      <div style="display:flex;justify-content:center;margin:20px 0 18px">
-        <div id="avatarPreview" class="avatar" style="width:168px;height:168px;font-size:44px;border:2px solid rgba(204,255,0,0.32);box-shadow:0 0 24px rgba(204,255,0,0.18);border-radius:20px"></div>
+    <div class="modal rrpp-avatar-modal">
+      <div class="rrpp-avatar-heading">
+        <div class="rrpp-avatar-heading-icon"><i class="fa-solid fa-camera"></i></div>
+        <div class="rrpp-avatar-heading-copy">
+          <p>PERFIL RRPP</p>
+          <h2 class="modal-title">Personaliza <span id="avatarModalUser"></span></h2>
+        </div>
       </div>
-      <label for="avatarFile" style="display:block;margin-top:16px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px">Seleccionar archivo</label>
-      <input type="file" id="avatarFile" accept="image/*" class="file-input" style="margin-top:0">
+      <div class="avatar-edit-preview-frame">
+        <div id="avatarPreview" class="avatar-edit-preview"></div>
+      </div>
+      <label class="avatar-upload" for="avatarFile">
+        <span class="avatar-upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+        <span class="avatar-upload-copy"><strong>Elegir una foto</strong></span>
+        <i class="fa-solid fa-chevron-right avatar-upload-arrow"></i>
+        <input type="file" id="avatarFile" accept="image/*" class="avatar-file-input" aria-label="Seleccionar foto de perfil">
+      </label>
+      <p class="avatar-file-name" id="avatarFileName" aria-live="polite"></p>
       <div class="error" id="avatarError"></div>
-      <div class="modal-actions">
-        <button class="btn" onclick="closeModal('modalAvatar')" style="background:transparent;height:34px;padding:0 14px;font-size:12px">Cancelar</button>
-        <button class="btn" onclick="saveAvatar()" style="background:var(--cyan);color:#001417;border-color:var(--cyan);height:34px;padding:0 14px;font-size:12px">Guardar</button>
+      <div class="modal-actions avatar-edit-actions">
+        <button type="button" class="btn avatar-edit-cancel" onclick="closeModal('modalAvatar')">Cancelar</button>
+        <button type="button" class="btn avatar-edit-save" onclick="saveAvatar()"><i class="fa-solid fa-check"></i> Guardar foto</button>
       </div>
     </div>
   </div>

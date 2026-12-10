@@ -100,13 +100,14 @@
 
   <!-- Modal Ver Foto -->
   <div class="modal-overlay" id="modalAvatarView">
-    <div class="modal" style="max-width:360px;text-align:center">
-      <h2 class="modal-title" id="avatarViewName">Foto de perfil</h2>
-      <div style="display:flex;justify-content:center;margin:18px 0">
-        <div id="avatarViewPreview" style="width:168px;height:168px;border-radius:20px;overflow:hidden;border:2px solid rgba(255,77,0,0.32);background:#1A0E05;display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(255,77,0,0.18)"></div>
+    <div class="modal avatar-view-modal" role="dialog" aria-modal="true" aria-labelledby="avatarViewName">
+      <p class="avatar-view-eyebrow">FOTO DE PERFIL</p>
+      <div class="avatar-view-photo-frame">
+        <div id="avatarViewPreview"></div>
       </div>
-      <div class="modal-actions" style="justify-content:center">
-        <button class="btn" onclick="closeModal('modalAvatarView')" style="height:36px;padding:0 18px">Cerrar</button>
+      <h2 class="modal-title avatar-view-name" id="avatarViewName"></h2>
+      <div class="avatar-view-actions">
+        <button type="button" class="btn avatar-view-close-button" onclick="closeModal('modalAvatarView')"><i class="fa-solid fa-xmark"></i> Cerrar</button>
       </div>
     </div>
   </div>
