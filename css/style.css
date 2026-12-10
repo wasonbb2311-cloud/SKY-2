@@ -333,7 +333,7 @@ body::after{
   .rrpp-card{max-width:340px;width:92%}
   .rrpp-card-head{padding:12px}
   .rrpp-info{padding-right:4px}
-  .btn-tarj{left:-11px}
+  .btn-tarj{left:0}
   .rrpp-body{max-height:none;overflow:hidden}
   .guest-row{padding:10px 8px}
   .guest-row .check{height:36px;min-width:36px;padding:0 10px}
