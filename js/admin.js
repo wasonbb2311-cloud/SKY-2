@@ -3,6 +3,7 @@ let currentAdmin=null;
 
 let _suppressRender = false;
 let _adminLastL = null, _adminLastS = null, _adminLastCards = null;
+let _tarjetaSortTimer = null;
 function initAdmin(){
   currentAdmin=requireRole("admin");
   if(!currentAdmin) return;
@@ -109,9 +110,9 @@ function renderGrid(){
         <div class="avatar" onclick="event.stopPropagation(); openAvatarView('${escapeHtml(u.username)}')" title="Ver foto">${avatarHTML(u)}</div>
         <div class="rrpp-info"><div class="rrpp-name">${escapeHtml(formatDisplayName(u.username))}</div><div class="rrpp-count">Lista</div></div>
         <div class="rrpp-card-controls">
-          <button type="button" class="btn-tarj tarjeta-action" data-action="add-tarjeta" data-rrpp="${escapeHtml(u.username)}" title="Agregar una tarjeta">Tarj</button>
+          <button type="button" class="btn-tarj tarjeta-action" data-action="add-tarjeta" data-rrpp="${escapeHtml(u.username)}" title="Agregar una tarjeta" aria-label="Agregar una tarjeta"><i class="fa-solid fa-ticket"></i><span>Tarj</span></button>
           <div class="rrpp-card-counts">
-            <div class="badge badge-ingresos-state ${totalPersonas>0?'has-ingresos':''}" data-total-personas="${escapeHtml(u.username)}">${totalPersonas} personas</div>
+            <div class="badge badge-ingresos-state ${totalPersonas>0?'has-ingresos':''}" data-total-personas="${escapeHtml(u.username)}" title="Total de personas" aria-label="Total de personas"><i class="fa-solid fa-users"></i><span class="admin-total-label">TOTAL</span><span class="total-personas-value">${totalPersonas}</span></div>
             <div class="badge" data-ingreso="${escapeHtml(u.username)}"><i class="fa-solid fa-check" style="font-size:10px"></i> ${ingresados}</div>
           </div>
         </div>
@@ -148,13 +149,73 @@ function bindTarjetaControls(container){
 }
 function updateTarjetaCount(username, amount){
   const counts=getTarjetaCounts();
-  const next=(counts[username]||0)+amount;
+  const next=Math.max(0,(counts[username]||0)+amount);
   if(next>0) counts[username]=next;
   else delete counts[username];
-  saveTarjetaCounts(counts);
-  touchLastModified(username);
+  const wasSuppressRender=_suppressRender;
+  _suppressRender=true;
+  try{
+    saveTarjetaCounts(counts);
+    touchLastModified(username);
+  }finally{
+    _suppressRender=wasSuppressRender;
+  }
   _adminLastCards=JSON.stringify(counts);
-  if(document.getElementById("sheetList")?.classList.contains("show")) openSheet(username);
+  const arr=(getLists()||{})[username]||[];
+  const ingresados=arr.filter(g=>g.status==="ingreso").length;
+  const totalValue=ingresados+next;
+  const escapedUsername=CSS.escape(username);
+  const card=document.querySelector(`.rrpp-card[data-rrpp="${escapedUsername}"]`);
+  if(card){
+    const total=card.querySelector(".total-personas-value");
+    if(total) total.textContent=totalValue;
+    card.querySelector("[data-total-personas]")?.classList.toggle("has-ingresos",totalValue>0);
+    updateTarjetaRow(card.querySelector(".rrpp-body"),username,next,arr.length>0);
+  }
+
+  const sheet=document.getElementById("sheetList");
+  if(sheet?.classList.contains("show")){
+    const total=sheet.querySelector(`[data-total-personas="${escapedUsername}"]`);
+    if(total){
+      const value=total.querySelector(".total-personas-value");
+      if(value) value.textContent=totalValue;
+      total.classList.toggle("has-ingresos",totalValue>0);
+      updateTarjetaRow(document.getElementById("sheetBody"),username,next,arr.length>0);
+    }
+  }
+  scheduleTarjetaCardSort();
+}
+function updateTarjetaRow(container,username,count,hasGuests){
+  if(!container) return;
+  let row=container.querySelector(".tarjeta-row");
+  if(count>0){
+    if(row){
+      const value=row.querySelector(".tarjeta-count");
+      if(value) value.textContent=count;
+    }else{
+      container.querySelector(".empty")?.remove();
+      const html=renderTarjetaRow(username,count);
+      const more=container.querySelector(".btn-ver-mas");
+      if(more) more.insertAdjacentHTML("beforebegin",html);
+      else container.insertAdjacentHTML("beforeend",html);
+      row=container.querySelector(".tarjeta-row");
+      if(row) bindTarjetaControls(row);
+    }
+  }else if(row){
+    row.remove();
+    if(!hasGuests) container.innerHTML='<div class="empty">Sin invitados aún</div>';
+  }
+}
+function scheduleTarjetaCardSort(){
+  clearTimeout(_tarjetaSortTimer);
+  _tarjetaSortTimer=setTimeout(()=>{
+    const grid=document.getElementById("adminGrid");
+    if(!grid) return;
+    const lastMod=getLastModified()||{};
+    [...grid.querySelectorAll(".rrpp-card")]
+      .sort((a,b)=>(lastMod[b.dataset.rrpp]||0)-(lastMod[a.dataset.rrpp]||0)||a.dataset.rrpp.localeCompare(b.dataset.rrpp))
+      .forEach(card=>grid.appendChild(card));
+  },800);
 }
 
 function handleSearch(){
@@ -229,7 +290,8 @@ function setGuestStatus(rrpp, id, status, btnEl){
   });
   document.querySelectorAll(`[data-total-personas="${CSS.escape(rrpp)}"]`).forEach(badge=>{
     badge.classList.toggle("has-ingresos", totalPersonas>0);
-    badge.textContent=`${totalPersonas} personas`;
+    const value=badge.querySelector(".total-personas-value");
+    if(value) value.textContent=totalPersonas;
   });
 
   try{
@@ -364,7 +426,7 @@ function openSheet(username){
           <div style="font-size:11px;color:var(--muted);letter-spacing:0.06em">Lista • ${arr.length} personas</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
-          <div class="badge badge-ingresos-state ${totalPersonas>0?'has-ingresos':''}" data-total-personas="${escapeHtml(username)}">${totalPersonas} personas</div>
+          <div class="badge badge-ingresos-state ${totalPersonas>0?'has-ingresos':''}" data-total-personas="${escapeHtml(username)}" title="Total de personas" aria-label="Total de personas"><i class="fa-solid fa-users"></i><span class="admin-total-label">TOTAL</span><span class="total-personas-value">${totalPersonas}</span></div>
           <div class="badge" data-ingreso="${escapeHtml(username)}"><i class="fa-solid fa-check" style="font-size:10px"></i> ${ingresados}</div>
           <button class="btn" onclick="closeSheet()" style="height:32px;padding:0 10px;background:transparent;flex-shrink:0"><i class="fa-solid fa-xmark"></i></button>
         </div>
