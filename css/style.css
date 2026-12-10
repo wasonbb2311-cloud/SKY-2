@@ -117,9 +117,12 @@ body::after{
 .btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid #3A2414;background:var(--card);color:white;font-weight:600;font-size:12px;letter-spacing:0.04em;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all 0.2s;white-space:nowrap}
 .btn:hover{transform:translateY(-1px);border-color:rgba(255,77,0,0.22)}
 .btn-start{background:rgba(255,255,0,0.14);color:#FFFF00;border-color:rgba(255,255,0,0.40);box-shadow:0 0 12px rgba(255,255,0,0.18);font-weight:800}
-.btn-stop{background:#FF4D00;color:#0F0702;border-color:rgba(255,77,0,0.40);box-shadow:0 6px 20px rgba(255,77,0,0.22);font-weight:800}
+.btn-stop{background:linear-gradient(135deg, var(--primary) 72%, var(--secondary));background-clip:padding-box;color:#0F0702;border-color:rgba(255,77,0,0.40);box-shadow:0 8px 20px rgba(255,77,0,0.25);font-weight:800}
+.btn.btn-stop:hover{filter:brightness(1.08);border-color:rgba(255,77,0,0.40);box-shadow:0 8px 24px rgba(255,77,0,0.32)}
 .btn-create{background:var(--primary);color:#0F0702;border-color:var(--primary);box-shadow:0 4px 16px rgba(255,77,0,0.18)}
 .btn-create:hover{background:#3A2414;border-color:#3A2414}
+.btn-confirm-delete{background:linear-gradient(135deg, var(--primary), var(--secondary));color:#0F0702;border-color:transparent;font-weight:800;box-shadow:0 8px 20px rgba(255,77,0,0.25)}
+.btn.btn-confirm-delete:hover{filter:brightness(1.08);border-color:transparent;box-shadow:0 8px 24px rgba(255,77,0,0.32)}
 .btn-reset{background:transparent;color:var(--red);border-color:rgba(255,43,58,0.32)}
 .btn-reset:hover{background:rgba(255,43,58,0.08);border-color:var(--red)}
 .btn-exit{color:var(--muted);border-color:#3A2414}
@@ -173,7 +176,7 @@ body::after{
 .rrpp-card-controls .badge{padding:5px 7px;font-size:10px;white-space:nowrap}
 .admin-total-label{font-size:9px;letter-spacing:0.03em}
 .btn-tarj{position:relative;left:-7px;width:48px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:0;color:var(--secondary);background:transparent;font-size:10px;line-height:1;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:none;transition:transform 0.12s ease,background-color 0.12s ease,filter 0.12s ease,box-shadow 0.12s ease}
-.btn-tarj i{font-size:42px;line-height:1;filter:drop-shadow(0 0 6px rgba(255,0,106,0.24))}
+.btn-tarj i{font-size:42px;line-height:1;background:linear-gradient(135deg, var(--primary), var(--secondary));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px rgba(255,77,0,0.24)) drop-shadow(0 0 8px rgba(255,0,106,0.16))}
 .btn-tarj span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#1A0E05;font-size:9px;line-height:1;font-weight:800;letter-spacing:0}
 .btn-tarj:hover{background:transparent;border:0;box-shadow:none;filter:brightness(1.12)}
 .btn-tarj:active{transform:scale(0.9) translateY(2px);border-radius:8px;background-color:rgba(255,0,106,0.34);box-shadow:0 0 18px rgba(255,0,106,0.5);filter:brightness(1.28)}
@@ -185,6 +188,9 @@ body::after{
 .tarjeta-delete{width:30px;height:30px;border:1px solid var(--red);border-radius:8px;background:rgba(255,43,58,0.2);color:var(--red);box-shadow:0 0 12px rgba(255,43,58,0.2);cursor:pointer;flex-shrink:0;transition:transform 0.12s ease,background-color 0.12s ease,box-shadow 0.12s ease,filter 0.12s ease}
 .tarjeta-delete:hover{background:rgba(255,43,58,0.28);box-shadow:0 0 16px rgba(255,43,58,0.3)}
 .tarjeta-delete:active{transform:scale(0.9) translateY(2px);background:rgba(255,43,58,0.46);box-shadow:0 0 20px rgba(255,43,58,0.55);filter:brightness(1.25)}
+.admin-panel .tarjeta-delete{background:linear-gradient(135deg, var(--primary), var(--secondary));border-color:transparent;color:#0F0702;box-shadow:0 8px 20px rgba(255,77,0,0.25)}
+.admin-panel .tarjeta-delete:hover{filter:brightness(1.08);box-shadow:0 8px 24px rgba(255,77,0,0.32)}
+.admin-panel .tarjeta-delete:active{transform:scale(0.9) translateY(2px);filter:brightness(1.15);box-shadow:0 0 20px rgba(255,77,0,0.4)}
 .tarjeta-action{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .rrpp-body{padding:8px 12px 14px;max-height:none;overflow:hidden}
 .guest-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;transition:background 0.15s}
@@ -280,6 +286,7 @@ body::after{
 .sheet{width:100%;max-width:560px;max-height:50vh;background:var(--card);border:1px solid #3A2414;border-bottom:none;border-radius:18px 18px 0 0;box-shadow:0 -16px 48px rgba(0,0,0,0.6);animation:sheetUp 0.32s cubic-bezier(0.16,1,0.3,1);display:flex;flex-direction:column;overflow:hidden}
 @media (max-width:640px){ .sheet{max-height:50vh} }
 #sheetList .sheet{max-height:70vh}
+#sheetUsers .sheet{max-height:70vh}
 .sheet-handle{width:36px;height:5px;border-radius:999px;background:rgba(255,255,255,0.22);margin:8px auto 6px;touch-action:none;cursor:grab;pointer-events:auto}
 .sheet{overscroll-behavior:contain;touch-action:pan-y;will-change:scroll-position}
 .sheet-overlay{overscroll-behavior:contain}
@@ -287,6 +294,14 @@ body::after{
 #sheetHead .avatar{width:48px;height:48px}
 .sheet-head::after{content:"";position:absolute;left:12%;right:12%;bottom:-1px;height:1px;background:linear-gradient(90deg, transparent, rgba(255,77,0,0.85), transparent);box-shadow:0 0 8px rgba(255,77,0,0.6),0 0 16px rgba(255,77,0,0.3);filter:blur(0.4px);pointer-events:none}
 #sheetUsers .sheet-head::after{opacity:0.32;background:linear-gradient(90deg, transparent, rgba(255,77,0,0.45), transparent);box-shadow:0 0 6px rgba(255,77,0,0.25) !important}
+#modalCreate > .modal{background:linear-gradient(180deg, var(--card2) 0%, var(--bg2) 100%) !important}
+#modalCreate > .modal > div:first-child > div:first-child{background:linear-gradient(90deg, transparent, rgba(255,77,0,0.85), transparent) !important;box-shadow:0 0 10px rgba(255,77,0,0.6),0 0 20px rgba(255,77,0,0.3) !important}
+#modalCreate > .modal > div:first-child > div:nth-child(2) > div:first-child{background:linear-gradient(135deg, rgba(255,77,0,0.14), rgba(255,0,106,0.10)) !important;border-color:rgba(255,77,0,0.20) !important}
+#modalCreate label[for="newRole"] > span{background:linear-gradient(135deg, rgba(255,77,0,0.15), rgba(255,0,106,0.10)) !important;border-color:rgba(255,77,0,0.28) !important;box-shadow:0 0 10px rgba(255,77,0,0.15) !important}
+#modalCreate button[type="submit"]{background:linear-gradient(135deg, var(--primary), var(--secondary)) !important;box-shadow:0 8px 20px rgba(255,77,0,0.25) !important}
+#modalCreate [onclick="openUsersSheet()"]{background:rgba(31,18,8,0.9) !important;border-color:rgba(255,77,0,0.14) !important}
+#modalCreate #userCountBtn{background:linear-gradient(135deg, var(--primary), var(--secondary)) !important;box-shadow:0 0 10px rgba(255,77,0,0.25) !important}
+#sheetUsers #userCount{background:linear-gradient(135deg, rgba(255,77,0,0.14), rgba(255,0,106,0.08)) !important;border-color:rgba(255,77,0,0.28) !important;box-shadow:0 0 10px rgba(255,77,0,0.15) !important}
 .sheet-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--text);letter-spacing:-0.01em}
 .sheet-body{flex:1;overflow:auto;padding:8px 12px 20px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth;background:var(--card)}
 @keyframes arrowPulse{0%,100%{transform:translateY(0);box-shadow:0 0 10px rgba(255,77,0,0.15)}50%{transform:translateY(2px);box-shadow:0 0 18px rgba(255,77,0,0.28)}}

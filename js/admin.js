@@ -344,7 +344,7 @@ function renderUserListManage(){
     const selfLabel = isSelf ? '<span style="font-size:10px;color:var(--muted);margin-left:6px">(tú)</span>' : '';
     const delBtn = isSelf
       ? '<button class="btn" style="height:28px;padding:0 10px;opacity:0.4;cursor:not-allowed" disabled title="No puedes eliminarte"><i class="fa-solid fa-ban"></i></button>'
-      : `<button class="btn btn-reset" style="height:28px;padding:0 10px" onclick="confirmDeleteUser('${escapeHtml(u.username)}')" title="Eliminar ${escapeHtml(u.username)}"><i class="fa-solid fa-trash"></i></button>`;
+      : `<button class="btn btn-confirm-delete" style="height:28px;padding:0 10px" onclick="confirmDeleteUser('${escapeHtml(u.username)}')" title="Eliminar ${escapeHtml(u.username)}"><i class="fa-solid fa-trash"></i></button>`;
     return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card2);border:1px solid var(--border);border-radius:12px">
       <div class="avatar" style="width:36px;height:36px;font-size:11px">${avatarHTML(u)}</div>
       <div style="flex:1;min-width:0">
@@ -383,7 +383,8 @@ function confirmDeleteUser(username){
     : `Se eliminará el administrador "${username}". Esta acción no se puede deshacer.`;
   const btn=document.getElementById("confirmBtn");
   btn.textContent="Eliminar";
-  btn.style.background="var(--red)"; btn.style.borderColor="var(--red)"; btn.style.color="white";
+  btn.classList.add("btn-confirm-delete");
+  btn.style.background=""; btn.style.borderColor=""; btn.style.color="";
   btn.onclick=()=>{
     deleteUser(username);
     closeModal("modalConfirm");
@@ -552,7 +553,8 @@ function confirmReset(){
   document.getElementById("confirmDesc").textContent="Se eliminarán TODOS los nombres, se restablecerán las tarjetas y se vaciarán todos los chats. Los usuarios y fotos se conservarán. Esta acción no se puede deshacer.";
   const btn=document.getElementById("confirmBtn");
   btn.textContent="Confirmar";
-  btn.style.background="var(--red)"; btn.style.borderColor="var(--red)"; btn.style.color="white";
+  btn.classList.add("btn-confirm-delete");
+  btn.style.background=""; btn.style.borderColor=""; btn.style.color="";
   btn.onclick=()=>{
     const lists=getLists(); Object.keys(lists).forEach(k=> lists[k]=[]); saveLists(lists);
     _adminLastL = JSON.stringify(getLists());
