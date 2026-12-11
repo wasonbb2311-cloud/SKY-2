@@ -210,6 +210,11 @@ body::after{
 /* RRPP CHAT */
 .rrpp-layout{width:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column;height:calc(100dvh - 60px);background:var(--bg2);border-left:1px solid #3A2414;border-right:1px solid #3A2414;position:relative;overflow:hidden}
 .rrpp-header{height:64px;display:flex;align-items:center;gap:8px;padding:0 8px 0 2px;background:#0F0702;border-bottom:1px solid #3A2414;position:relative;z-index:10;opacity:0.96}
+html:has(.rrpp-layout), body:has(.rrpp-layout){height:var(--rrpp-viewport-height, 100dvh);min-height:var(--rrpp-viewport-height, 100dvh);overflow:hidden;overscroll-behavior:none}
+body:has(.rrpp-layout){position:fixed;inset:0 0 auto;top:var(--rrpp-viewport-offset-top, 0px);display:flex;flex-direction:column}
+body:has(.rrpp-layout) .top-nav{flex-shrink:0;position:relative;z-index:30}
+body:has(.rrpp-layout) .rrpp-layout{flex:1;min-height:0;height:auto;margin:0 auto}
+body:has(.rrpp-layout) .rrpp-header{flex:0 0 64px}
 .back-arrow{width:32px;height:44px;border-radius:999px;background:rgba(31,18,8,0.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,77,0,0.18);display:flex;align-items:center;justify-content:center;color:white;font-size:14px;font-weight:700;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,0,106,0.08);transition:all 0.22s cubic-bezier(0.16,1,0.3,1)}
 .rrpp-header .avatar{width:60px;height:60px;cursor:pointer;position:relative;border:2px solid rgba(255,77,0,0.32);box-shadow:0 0 12px rgba(255,77,0,0.12);margin:0}
 .rrpp-header-info{flex:1;min-width:0}
@@ -367,11 +372,6 @@ body::after{
 @keyframes centerPop{0%{transform:scale(0.92) translateY(8px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
 
 @media (max-width:640px){
-  html:has(.rrpp-layout), body:has(.rrpp-layout){height:var(--rrpp-viewport-height, 100dvh);min-height:var(--rrpp-viewport-height, 100dvh);overflow:hidden;overscroll-behavior:none}
-  body:has(.rrpp-layout){position:fixed;inset:0 0 auto;top:var(--rrpp-viewport-offset-top, 0px);display:flex;flex-direction:column;height:var(--rrpp-viewport-height, 100dvh);overflow:hidden}
-  body:has(.rrpp-layout) .top-nav{flex-shrink:0;position:relative;z-index:30}
-  .rrpp-layout{flex:1;min-height:0;height:auto !important;display:flex;flex-direction:column;overflow:hidden;min-height:0;position:relative}
-  .rrpp-header{flex-shrink:0;position:relative;z-index:20}
   .messages-area{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
   .input-bar{flex-shrink:0;position:relative;z-index:20;transform:translateZ(0);will-change:transform;transition:transform 0.28s cubic-bezier(0.25,0.46,0.45,0.94)}
   .home{padding:24px 16px;min-height:calc(100dvh - 60px)}
@@ -399,7 +399,7 @@ body::after{
   .rrpp-body{max-height:none;overflow:hidden}
   .guest-row{padding:10px 8px}
   .guest-row .check{height:36px;min-width:36px;padding:0 10px}
-  .rrpp-layout{border:none;height:calc(100dvh - 60px)}
+  .rrpp-layout{border:none}
   .bubble{max-width:88%}
   .input-bar{padding:10px;gap:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   .input-bar textarea{font-size:16px}

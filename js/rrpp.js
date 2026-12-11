@@ -47,11 +47,6 @@ function initRRPP(){
     let rafId=null;
     let focusScrollTimer=null;
     const syncViewport=()=>{
-      if(window.innerWidth>640){
-        document.documentElement.style.removeProperty("--rrpp-viewport-height");
-        document.documentElement.style.removeProperty("--rrpp-viewport-offset-top");
-        return;
-      }
       const height=Math.round(vv.height||window.innerHeight);
       const offsetTop=Math.round(vv.offsetTop||0);
       document.documentElement.style.setProperty("--rrpp-viewport-height",`${height}px`);
