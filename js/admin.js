@@ -2,7 +2,7 @@
 let currentAdmin=null;
 
 let _suppressRender = false;
-let _adminLastL = null, _adminLastS = null, _adminLastCards = null;
+let _adminLastL = null, _adminLastS = null, _adminLastCards = null, _adminLastM = null;
 let _tarjetaSortTimer = null;
 const _tarjetaRowRemovalTimers = new WeakMap();
 function initAdmin(){
@@ -12,6 +12,7 @@ function initAdmin(){
   _adminLastL = JSON.stringify(getLists());
   _adminLastS = JSON.stringify(getStatus());
   _adminLastCards = JSON.stringify(getTarjetaCounts());
+  _adminLastM = JSON.stringify(getLastModified());
   document.getElementById("searchInput").addEventListener("input", handleSearch);
   // Sync cross-tab + same tab polling — respeta _suppressRender para no hacer salto
   window.addEventListener("storage", e=>{ if(e.key && e.key.startsWith("disco_") && !_suppressRender) renderAdmin(); });
@@ -19,9 +20,9 @@ function initAdmin(){
   // polling for same-tab immediate update
   setInterval(()=>{
     if(_suppressRender) return;
-    const curL=JSON.stringify(getLists()), curS=JSON.stringify(getStatus()), curCards=JSON.stringify(getTarjetaCounts());
-    if(curL!==_adminLastL || curS!==_adminLastS || curCards!==_adminLastCards){
-      _adminLastL=curL; _adminLastS=curS; _adminLastCards=curCards; renderAdmin();
+    const curL=JSON.stringify(getLists()), curS=JSON.stringify(getStatus()), curCards=JSON.stringify(getTarjetaCounts()), curM=JSON.stringify(getLastModified());
+    if(curL!==_adminLastL || curS!==_adminLastS || curCards!==_adminLastCards || curM!==_adminLastM){
+      _adminLastL=curL; _adminLastS=curS; _adminLastCards=curCards; _adminLastM=curM; renderAdmin();
     }
   }, 800);
   // vigilancia de sesión eliminada (no respeta suppress)
