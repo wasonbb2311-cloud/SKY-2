@@ -210,11 +210,13 @@ body::after{
 /* RRPP CHAT */
 .rrpp-layout{width:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column;height:calc(100dvh - 60px);background:var(--bg2);border-left:1px solid #3A2414;border-right:1px solid #3A2414;position:relative;overflow:hidden}
 .rrpp-header{height:64px;display:flex;align-items:center;gap:8px;padding:0 8px 0 2px;background:#0F0702;border-bottom:1px solid #3A2414;position:relative;z-index:10;opacity:0.96}
-html:has(.rrpp-layout), body:has(.rrpp-layout){height:var(--rrpp-viewport-height, 100dvh);min-height:var(--rrpp-viewport-height, 100dvh);overflow:hidden;overscroll-behavior:none}
-body:has(.rrpp-layout){position:fixed;inset:0 0 auto;top:var(--rrpp-viewport-offset-top, 0px);display:flex;flex-direction:column}
-body:has(.rrpp-layout) .top-nav{flex-shrink:0;position:relative;z-index:30}
-body:has(.rrpp-layout) .rrpp-layout{flex:1;min-height:0;height:auto;margin:0 auto}
-body:has(.rrpp-layout) .rrpp-header{flex:0 0 64px}
+html.rrpp-page, body.rrpp-page{height:var(--rrpp-viewport-height, 100dvh);min-height:var(--rrpp-viewport-height, 100dvh);overflow:hidden;overscroll-behavior:none}
+body.rrpp-page{position:fixed;inset:0 0 auto;top:var(--rrpp-viewport-offset-top, 0px);display:flex;flex-direction:column}
+body.rrpp-page .top-nav{flex-shrink:0;position:relative;z-index:30}
+body.rrpp-page .rrpp-layout{flex:1;min-height:0;height:auto;margin:0 auto}
+body.rrpp-page .rrpp-header{flex:0 0 64px}
+.rrpp-page, .rrpp-page *{scrollbar-width:none;-ms-overflow-style:none}
+.rrpp-page::-webkit-scrollbar, .rrpp-page *::-webkit-scrollbar{display:none;width:0;height:0}
 .back-arrow{width:32px;height:44px;border-radius:999px;background:rgba(31,18,8,0.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,77,0,0.18);display:flex;align-items:center;justify-content:center;color:white;font-size:14px;font-weight:700;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,0,106,0.08);transition:all 0.22s cubic-bezier(0.16,1,0.3,1)}
 .rrpp-header .avatar{width:60px;height:60px;cursor:pointer;position:relative;border:2px solid rgba(255,77,0,0.32);box-shadow:0 0 12px rgba(255,77,0,0.12);margin:0}
 .rrpp-header-info{flex:1;min-width:0}
@@ -233,7 +235,7 @@ body:has(.rrpp-layout) .rrpp-header{flex:0 0 64px}
 #rrppIngresoBadge.is-zero::before{opacity:1}
 #rrppIngresoBadge.has-ingresos{background:rgba(204,255,0,0.14);border-color:rgba(204,255,0,0.32);color:#CCFF00;box-shadow:0 0 10px rgba(204,255,0,0.18),0 0 20px rgba(204,255,0,0.1)}
 #rrppIngresoBadge.has-ingresos::before{background:radial-gradient(circle,rgba(204,255,0,0.16),transparent 70%)}
-.messages-area{flex:1;min-height:0;overflow:auto;padding:18px 16px 12px;position:relative;
+.messages-area{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px 16px 12px;position:relative;
   background:
     radial-gradient(900px 520px at 18% 8%, rgba(255,77,0,0.10), transparent 58%),
     radial-gradient(700px 480px at 88% 88%, rgba(255,0,106,0.13), transparent 58%),
