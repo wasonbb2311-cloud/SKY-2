@@ -31,9 +31,6 @@ function initRRPP(){
     document.querySelector(".rrpp-header")?.addEventListener("click", (e)=>{
       if(!e.target.closest(".avatar") && document.activeElement===rrppInputEl) rrppInputEl.blur();
     });
-    rrppInputEl.addEventListener("focus", ()=>{
-      setTimeout(()=>{ messagesArea.scrollTop=messagesArea.scrollHeight; }, 280);
-    });
   }
 
   window.addEventListener("storage", e=>{ if(e.key && e.key.startsWith("disco_")){ refreshRRPP(); }});
@@ -47,49 +44,43 @@ function initRRPP(){
 
   if(window.visualViewport){
     const vv=window.visualViewport;
-    let lastVH=vv.height;
     let rafId=null;
-    const adjust=()=>{
+    let focusScrollTimer=null;
+    const syncViewport=()=>{
       if(window.innerWidth>640){
-        document.body.style.height=""; document.documentElement.style.height="";
-        const m=document.getElementById("messagesArea"); if(m){ m.style.height=""; m.style.maxHeight=""; }
+        document.documentElement.style.removeProperty("--rrpp-viewport-height");
+        document.documentElement.style.removeProperty("--rrpp-viewport-offset-top");
         return;
       }
-      const vh=vv.height;
-      if(Math.abs(vh - lastVH)<2 && document.body.style.height===vh+"px") return;
-      lastVH=vh;
-      document.body.style.height=vh+"px"; document.documentElement.style.height=vh+"px";
-      if(vv.offsetTop) document.body.style.top=vv.offsetTop+"px"; else document.body.style.top="";
-      requestAnimationFrame(()=> requestAnimationFrame(()=>{
-        const topH=document.querySelector(".top-nav")?.offsetHeight||0;
-        const header=document.querySelector(".rrpp-header");
-        const inputBar=document.querySelector(".input-bar");
-        const messages=document.getElementById("messagesArea");
-        if(messages && header && inputBar){
-          const msgH=Math.max(60, vh - topH - header.offsetHeight - inputBar.offsetHeight);
-          messages.style.height=msgH+"px"; messages.style.maxHeight=msgH+"px";
-          messages.scrollTop=messages.scrollHeight;
-        }
-      }));
+      const height=Math.round(vv.height||window.innerHeight);
+      const offsetTop=Math.round(vv.offsetTop||0);
+      document.documentElement.style.setProperty("--rrpp-viewport-height",`${height}px`);
+      document.documentElement.style.setProperty("--rrpp-viewport-offset-top",`${offsetTop}px`);
     };
-    const debouncedAdjust=()=>{ cancelAnimationFrame(rafId); rafId=requestAnimationFrame(()=> requestAnimationFrame(adjust)); };
-    const waitKeyboard=()=>{
-      let tries=0; const startH=vv.height;
-      const poll=setInterval(()=>{
-        tries++;
-        if(vv.height!==startH){ debouncedAdjust(); clearInterval(poll); }
-        if(tries>=6){ clearInterval(poll); debouncedAdjust(); }
-      },50);
+    const scheduleViewportSync=()=>{
+      if(rafId!==null) cancelAnimationFrame(rafId);
+      rafId=requestAnimationFrame(()=>{
+        rafId=null;
+        syncViewport();
+      });
     };
-    adjust();
-    vv.addEventListener("resize", debouncedAdjust);
-    vv.addEventListener("scroll", debouncedAdjust);
-    window.addEventListener("load", ()=>{ lastVH=vv.height; adjust(); });
+    const scrollToLatestAfterKeyboardOpens=()=>{
+      clearTimeout(focusScrollTimer);
+      focusScrollTimer=setTimeout(()=>{
+        requestAnimationFrame(()=>{
+          if(document.activeElement===rrppInputEl) messagesArea.scrollTop=messagesArea.scrollHeight;
+        });
+      },180);
+    };
+    scheduleViewportSync();
+    vv.addEventListener("resize", ()=>{
+      scheduleViewportSync();
+      if(document.activeElement===rrppInputEl) scrollToLatestAfterKeyboardOpens();
+    });
+    vv.addEventListener("scroll", scheduleViewportSync);
+    window.addEventListener("resize", scheduleViewportSync);
     const inp=document.getElementById("rrppInput");
-    if(inp){
-      inp.addEventListener("focus", ()=>{ waitKeyboard(); setTimeout(debouncedAdjust,300); setTimeout(()=>{ const m=document.getElementById("messagesArea"); if(m) m.scrollTop=m.scrollHeight; },320); });
-      inp.addEventListener("blur", ()=> setTimeout(debouncedAdjust,80));
-    }
+    if(inp) inp.addEventListener("focus", scrollToLatestAfterKeyboardOpens);
   }
   const messages=document.getElementById("messagesArea");
   if(messages) requestAnimationFrame(()=>{ messages.scrollTop=messages.scrollHeight; });

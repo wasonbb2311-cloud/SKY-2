@@ -2,7 +2,7 @@
    SKY CLUB — Tóxico  #0F0702 + g#FF4D00 + g#FF006A
    ============================================ */
 
-*{margin:0;padding:0;box-sizing:border-box}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
   --vv-height:100dvh;
   --vv-height-fallback:100dvh;
@@ -367,8 +367,8 @@ body::after{
 @keyframes centerPop{0%{transform:scale(0.92) translateY(8px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
 
 @media (max-width:640px){
-  html:has(.rrpp-layout), body:has(.rrpp-layout){height:var(--vv-height, 100dvh);min-height:var(--vv-height, 100dvh);overflow:hidden;overscroll-behavior:none}
-  body:has(.rrpp-layout){position:fixed;inset:0;display:flex;flex-direction:column;height:var(--vv-height, 100dvh);overflow:hidden}
+  html:has(.rrpp-layout), body:has(.rrpp-layout){height:var(--rrpp-viewport-height, 100dvh);min-height:var(--rrpp-viewport-height, 100dvh);overflow:hidden;overscroll-behavior:none}
+  body:has(.rrpp-layout){position:fixed;inset:0 0 auto;top:var(--rrpp-viewport-offset-top, 0px);display:flex;flex-direction:column;height:var(--rrpp-viewport-height, 100dvh);overflow:hidden}
   body:has(.rrpp-layout) .top-nav{flex-shrink:0;position:relative;z-index:30}
   .rrpp-layout{flex:1;min-height:0;height:auto !important;display:flex;flex-direction:column;overflow:hidden;min-height:0;position:relative}
   .rrpp-header{flex-shrink:0;position:relative;z-index:20}

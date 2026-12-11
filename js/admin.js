@@ -142,7 +142,6 @@ function renderTarjetaRow(username, count){
 }
 function bindTarjetaControls(container){
   container.querySelectorAll(".tarjeta-action").forEach(button=>{
-    let lastTouchActivation=0;
     const showFeedback=()=>{
       button.classList.remove("tarjeta-action-feedback");
       void button.offsetWidth;
@@ -152,14 +151,8 @@ function bindTarjetaControls(container){
       showFeedback();
       updateTarjetaCount(button.dataset.rrpp, button.dataset.action==="add-tarjeta" ? 1 : -1);
     };
-    button.addEventListener("touchstart", event=>{
-      event.stopPropagation();
-      lastTouchActivation=Date.now();
-      activate();
-    }, {passive:true});
     button.addEventListener("click", event=>{
       event.stopPropagation();
-      if(event.detail!==0 && Date.now()-lastTouchActivation<800) return;
       activate();
     });
   });
