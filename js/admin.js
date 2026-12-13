@@ -48,6 +48,8 @@ function renderAdmin(){
   }
   renderToggle();
   renderGrid();
+  const sheet=document.getElementById("sheetList");
+  if(sheet?.classList.contains("show") && sheet.dataset.rrpp) openSheet(sheet.dataset.rrpp);
   handleSearch();
 }
 
@@ -66,6 +68,31 @@ function toggleStatus(){
   const s=getStatus();
   const ns=s.state==="start" ? "stop" : "start";
   saveStatus({state:ns});
+}
+
+function orderGuestsByLatestStatus(guests){
+  return [...guests].sort((a,b)=>(Number(b.statusUpdatedAt)||0)-(Number(a.statusUpdatedAt)||0));
+}
+
+function renderGuestPreview(username, guests, tarjetas){
+  if(guests.length===0 && tarjetas===0) return '<div class="empty">Sin invitados aún</div>';
+  const visible=orderGuestsByLatestStatus(guests).slice(0,4);
+  const escRRPP=escapeHtml(username);
+  const guestRows=visible.map((g,idx)=>{
+    const isIngreso=g.status==="ingreso", isSalio=g.status==="salio";
+    return `<div class="guest-row" style="gap:6px">
+      <div class="guest-num">${idx+1}</div>
+      <div class="guest-name" style="min-width:0">${escapeHtml(formatDisplayName(g.name))}</div>
+      <div style="display:flex;gap:4px;flex-shrink:0">
+        <button class="check ${isIngreso?'active-ingreso':''}" data-id="${g.id}" data-rrpp="${escRRPP}" data-action="ingreso" style="height:28px;padding:0 8px;font-size:11px;border-radius:8px;transition:all 0.18s ease" onclick="setGuestStatus('${escRRPP}','${g.id}','ingreso', this)" title="Marcar ingresó"><i class="fa-solid fa-check"></i></button>
+        <button class="check ${isSalio?'active-salio':''}" data-id="${g.id}" data-rrpp="${escRRPP}" data-action="salio" style="height:28px;padding:0 8px;font-size:11px;border-radius:8px;transition:all 0.18s ease" onclick="setGuestStatus('${escRRPP}','${g.id}','salio', this)" title="Marcar salió"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>`;
+  }).join("");
+  const moreButton=guests.length>4
+    ? `<button class="btn-ver-mas" onclick="openSheet('${escRRPP}')" aria-label="Ver lista completa"><span>Ver más</span><span><i class="fa-solid fa-chevron-down"></i></span></button>`
+    : "";
+  return guestRows+renderTarjetaRow(username,tarjetas)+moreButton;
 }
 
 function renderGrid(){
@@ -89,22 +116,7 @@ function renderGrid(){
   grid.innerHTML=users.map(u=>{
     const arr=lists[u.username]||[];
     const tarjetas=tarjetaCounts[u.username]||0;
-    const visible = arr.slice(0,3);
-    const hasMoreGuests = arr.length>3;
-    const body = arr.length===0 && tarjetas===0
-      ? '<div class="empty">Sin invitados aún</div>'
-      : visible.map((g,idx)=>{
-          const isIngreso=g.status==="ingreso", isSalio=g.status==="salio";
-          const escRRPP=escapeHtml(u.username);
-          return `<div class="guest-row" style="gap:6px">
-            <div class="guest-num">${idx+1}</div>
-            <div class="guest-name" style="min-width:0">${escapeHtml(formatDisplayName(g.name))}</div>
-            <div style="display:flex;gap:4px;flex-shrink:0">
-              <button class="check ${isIngreso?'active-ingreso':''}" data-id="${g.id}" data-rrpp="${escRRPP}" data-action="ingreso" style="height:28px;padding:0 8px;font-size:11px;border-radius:8px;transition:all 0.18s ease" onclick="setGuestStatus('${escRRPP}','${g.id}','ingreso', this)" title="Marcar ingresó"><i class="fa-solid fa-check"></i></button>
-              <button class="check ${isSalio?'active-salio':''}" data-id="${g.id}" data-rrpp="${escRRPP}" data-action="salio" style="height:28px;padding:0 8px;font-size:11px;border-radius:8px;transition:all 0.18s ease" onclick="setGuestStatus('${escRRPP}','${g.id}','salio', this)" title="Marcar salió"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-          </div>`;
-        }).join("") + renderTarjetaRow(u.username, tarjetas) + (hasMoreGuests ? `<button class="btn-ver-mas" onclick="openSheet('${escapeHtml(u.username)}')" aria-label="Ver lista completa"><span>Ver más</span><span><i class="fa-solid fa-chevron-down"></i></span></button>` : "");
+    const body=renderGuestPreview(u.username,arr,tarjetas);
     const ingresados = arr.filter(g=>g.status==="ingreso").length;
         const totalPersonas = ingresados + tarjetas;
     return `<div class="rrpp-card" data-rrpp="${escapeHtml(u.username)}">
@@ -195,6 +207,7 @@ function updateTarjetaCount(username, amount){
     }
   }
   scheduleTarjetaCardSort();
+  resetAdminSearch();
 }
 function updateTarjetaRow(container,username,count,hasGuests){
   if(!container) return;
@@ -244,6 +257,13 @@ function scheduleTarjetaCardSort(){
   },800);
 }
 
+function resetAdminSearch(){
+  const input=document.getElementById("searchInput");
+  if(!input?.value) return;
+  input.value="";
+  handleSearch();
+}
+
 function handleSearch(){
   const q=(document.getElementById("searchInput")?.value||"").trim().toLowerCase();
   const wrap=document.getElementById("searchResults");
@@ -290,6 +310,8 @@ function setGuestStatus(rrpp, id, status, btnEl){
   if(idx===-1) return;
   const newStatus = (arr[idx].status===status) ? "none" : status;
   arr[idx].status = newStatus;
+  const latestStatusUpdate=arr.reduce((latest,guest)=>Math.max(latest,Number(guest.statusUpdatedAt)||0),0);
+  arr[idx].statusUpdatedAt=Math.max(Date.now(),latestStatusUpdate+1);
 
   // — Actualización fluida sin re-render completo —
   _suppressRender = true;
@@ -326,6 +348,18 @@ function setGuestStatus(rrpp, id, status, btnEl){
     _adminLastL = json;
     if(typeof cloudSaveLists==="function") cloudSaveLists(lists);
   }catch(e){ console.error(e); }
+  const card=document.querySelector(`.rrpp-card[data-rrpp="${CSS.escape(rrpp)}"]`);
+  const preview=card?.querySelector(".rrpp-body");
+  if(preview){
+    preview.innerHTML=renderGuestPreview(rrpp,lists[rrpp],getTarjetaCounts()[rrpp]||0);
+    bindTarjetaControls(preview);
+    preview.querySelectorAll(`button[data-id="${CSS.escape(String(id))}"]`).forEach(button=>{
+      button.style.transform="scale(0.88)";
+      setTimeout(()=>button.style.transform="scale(1)",160);
+    });
+  }
+  if(btnEl?.closest("#sheetBody")) openSheet(rrpp);
+  resetAdminSearch();
 
   // Libera el render después de la animación para que la próxima sincronización sea normal
   setTimeout(()=>{
@@ -425,13 +459,22 @@ function openAvatarView(username){
   const preview=document.getElementById("avatarViewPreview");
   if(preview) preview.innerHTML=avatarHTML(u, 168);
   document.getElementById("modalAvatarView").classList.add("show");
+  resetAdminSearch();
 }
 function openSheet(username){
+  const sheet=document.getElementById("sheetList");
+  const body=document.getElementById("sheetBody");
+  if(!sheet || !body) return;
+  const wasOpen=sheet.classList.contains("show");
+  const previousScrollTop=body.scrollTop;
+  const wasAtBottom=body.scrollHeight-body.clientHeight-body.scrollTop<=48;
+  const previousGuestIds=new Set(JSON.parse(sheet.dataset.guestIds||"[]"));
   const lists=getLists()||{};
   const tarjetas=getTarjetaCounts()[username]||0;
   const users=getUsers()||[];
   const u=users.find(x=>x.username===username);
   const arr=lists[username]||[];
+  const orderedArr=orderGuestsByLatestStatus(arr);
   const ingresados=arr.filter(g=>g.status==="ingreso").length;
   const totalPersonas=ingresados+tarjetas;
   // Header idéntico a la tarjeta: foto, nombre, contadores
@@ -451,12 +494,10 @@ function openSheet(username){
         </div>
       </div>`;
   }
-  const body=document.getElementById("sheetBody");
-  if(!body) return;
   if(arr.length===0 && tarjetas===0){
     body.innerHTML='<div class="empty">Sin invitados aún</div>';
   } else {
-    body.innerHTML=arr.map((g,idx)=>{
+    body.innerHTML=orderedArr.map((g,idx)=>{
       const isIngreso=g.status==="ingreso", isSalio=g.status==="salio";
       const escRRPP=escapeHtml(username);
       return `<div class="guest-row">
@@ -470,7 +511,14 @@ function openSheet(username){
     }).join("") + renderTarjetaRow(username, tarjetas);
     bindTarjetaControls(body);
   }
-  document.getElementById("sheetList").classList.add("show");
+  sheet.dataset.rrpp=username;
+  const hasNewGuests=wasOpen && arr.some(guest=>!previousGuestIds.has(String(guest.id)));
+  sheet.dataset.guestIds=JSON.stringify(arr.map(guest=>String(guest.id)));
+  sheet.classList.add("show");
+  if(wasOpen){
+    body.scrollTop=hasNewGuests||wasAtBottom ? body.scrollHeight : Math.min(previousScrollTop,body.scrollHeight);
+  }
+  resetAdminSearch();
 }
 function closeSheet(){ document.getElementById("sheetList").classList.remove("show"); }
 // Sheets — scroll interno NO cierra, handle SÍ cierra

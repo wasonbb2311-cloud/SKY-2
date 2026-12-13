@@ -157,7 +157,7 @@ function renderBubbles(){
   }
   cont.innerHTML=arr.map((g, idx)=>{
     let bubbleClass="bubble", statusIcon="";
-    if(g.status==="ingreso"){ bubbleClass+=" ingreso"; statusIcon='<span style="color:var(--primary);font-size:12px"><i class="fa-solid fa-circle-check"></i> ingresó</span>'; }
+    if(g.status==="ingreso"){ bubbleClass+=" ingreso"; statusIcon='<span style="color:#CCFF00;font-size:12px"><i class="fa-solid fa-circle-check"></i> ingresó</span>'; }
     else if(g.status==="salio"){ bubbleClass+=" salio"; statusIcon='<span style="color:#ff6b6b;font-size:12px"><i class="fa-solid fa-circle-xmark"></i> salió</span>'; }
     const swipeDel = isLocked ? '' : `<div class="swipe-delete" onclick="deleteDirect('${g.id}')"><i class="fa-solid fa-trash"></i> Eliminar</div>`;
     return `<div class="bubble-wrap" data-swipe-id="${g.id}">
