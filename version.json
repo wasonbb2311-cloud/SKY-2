@@ -1,7 +1,7 @@
 {
-  "versionCode": 13,
-  "versionName": "1.12",
-  "size": 5047413,
-  "apk": "https://github.com/wasonbb2311-cloud/SKY-2/releases/download/app-android-v1.12/LISTAS-SKY.apk",
-  "notes": "Version de prueba del actualizador interno (boton Actualizar desde la 1.11)"
+  "versionCode": 14,
+  "versionName": "1.13",
+  "size": 5050568,
+  "apk": "https://github.com/wasonbb2311-cloud/SKY-2/releases/download/app-android-v1.13/LISTAS-SKY.apk",
+  "notes": "Se elimina el aviso de pegado desde Excel en el chat RRPP."
 }
