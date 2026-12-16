@@ -1,7 +1,7 @@
 {
-  "versionCode": 14,
-  "versionName": "1.13",
-  "size": 5050568,
-  "apk": "https://github.com/wasonbb2311-cloud/SKY-2/releases/download/app-android-v1.13/LISTAS-SKY.apk",
-  "notes": "Se elimina el aviso de pegado desde Excel en el chat RRPP."
+  "versionCode": 15,
+  "versionName": "1.14",
+  "size": 5050641,
+  "apk": "https://github.com/wasonbb2311-cloud/SKY-2/releases/download/app-android-v1.14/LISTAS-SKY.apk",
+  "notes": "Se agrega el enlace al perfil oficial de TikTok."
 }
