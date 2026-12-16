@@ -1,7 +1,7 @@
 {
-  "versionCode": 16,
-  "versionName": "1.15",
-  "size": 5050675,
-  "apk": "https://github.com/wasonbb2311-cloud/SKY-2/releases/download/app-android-v1.15/LISTAS-SKY.apk",
-  "notes": "Se corrige el cierre del actualizador en Android 5.1 y 6."
+  "versionCode": 17,
+  "versionName": "1.16",
+  "size": 5050687,
+  "apk": "https://github.com/wasonbb2311-cloud/SKY-2/releases/download/app-android-v1.16/LISTAS-SKY.apk",
+  "notes": "Versión de prueba para validar la actualización desde la 1.15."
 }
